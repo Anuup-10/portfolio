@@ -1,0 +1,274 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/manrope/index.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+/* ─────────────────────────── Design tokens ───────────────────────────
+ * ANUP.EXE palette
+ *   Obsidian Black   #080B10  → obsidian   (page)
+ *   Midnight Navy    #101722  → navy       (secondary background)
+ *   Dark Slate       #17212D  → panel      (surface / cards)
+ *   Electric Mint    #43E6B1  → mint       (primary accent)
+ *   Cyan             #54C8E8  → ice        (secondary accent)
+ *   Soft White       #F1F5F9  → chalk      (primary text)
+ *   Muted Silver     #9AA8B8  → ash        (secondary text)
+ * ──────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-obsidian: #080b10;
+  --color-navy: #101722;
+  --color-panel: #17212d;
+  --color-mint: #43e6b1;
+  --color-ice: #54c8e8;
+  --color-chalk: #f1f5f9;
+  --color-ash: #9aa8b8;
+
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --hairline: rgb(241 245 249 / 0.09);
+    --hairline-strong: rgb(241 245 249 / 0.16);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-obsidian);
+    color: var(--color-chalk);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgb(67 230 177 / 0.28);
+    color: var(--color-chalk);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-mint);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  [role='button'],
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .wrap {
+      padding-inline: 3.5rem;
+    }
+  }
+
+  /* Monospaced metadata label */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* Hairline utilities */
+  .hairline {
+    border-color: var(--hairline);
+  }
+  .hairline-t {
+    border-top: 1px solid var(--hairline);
+  }
+  .hairline-b {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  /* Architectural grid backdrop (very quiet) */
+  .blueprint {
+    background-image:
+      linear-gradient(to right, rgb(241 245 249 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(241 245 249 / 0.035) 1px, transparent 1px);
+    background-size: 88px 88px;
+  }
+
+  .blueprint-fine {
+    background-image:
+      linear-gradient(to right, rgb(241 245 249 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(241 245 249 / 0.04) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Primary + secondary buttons */
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 2.9rem;
+    padding: 0.7rem 1.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition:
+      background-color 0.25s var(--ease-out-expo),
+      color 0.25s var(--ease-out-expo),
+      border-color 0.25s var(--ease-out-expo),
+      transform 0.25s var(--ease-out-expo);
+  }
+
+  .btn-primary {
+    background: var(--color-mint);
+    color: #04130e;
+    border: 1px solid var(--color-mint);
+  }
+  .btn-primary:hover {
+    background: #6ff0c6;
+    border-color: #6ff0c6;
+  }
+  .btn-primary:active {
+    transform: translateY(1px);
+  }
+
+  .btn-secondary {
+    color: var(--color-chalk);
+    border: 1px solid var(--hairline-strong);
+    background: rgb(23 33 45 / 0.35);
+  }
+  .btn-secondary:hover {
+    border-color: var(--color-mint);
+    color: var(--color-mint);
+  }
+
+  /* Small inline text link */
+  .link {
+    color: var(--color-mint);
+    text-decoration: underline;
+    text-decoration-color: rgb(67 230 177 / 0.35);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s;
+  }
+  .link:hover {
+    text-decoration-color: var(--color-mint);
+  }
+
+  /* Tag chip */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    color: var(--color-ash);
+    border: 1px solid var(--hairline);
+    border-radius: 2px;
+    background: rgb(8 11 16 / 0.4);
+  }
+
+  .surface {
+    background: linear-gradient(180deg, rgb(23 33 45 / 0.72), rgb(16 23 34 / 0.72));
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+  }
+
+  /* Oversized editorial display numeral */
+  .display-numeral {
+    font-family: var(--font-display);
+    font-weight: 300;
+    line-height: 0.82;
+    letter-spacing: -0.04em;
+    font-variation-settings: 'opsz' 144;
+  }
+
+  .italic-accent {
+    font-style: italic;
+    font-variation-settings: 'opsz' 144, 'SOFT' 60;
+    color: var(--color-mint);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  }
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(154 168 184 / 0.35) transparent;
+  }
+}
+
+/* Reduced motion: kill smooth scrolling and long transitions, keep everything usable. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
