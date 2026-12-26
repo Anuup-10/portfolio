@@ -26,6 +26,9 @@ type FormStatus =
 
 const FIELD_ORDER: (keyof ContactErrors)[] = ['name', 'email', 'subject', 'message'];
 
+const HINT_CLASS =
+  'font-mono text-[var(--step--2)] uppercase tracking-[0.14em] text-[var(--text-faint)]';
+
 export function ContactSection({ section, content }: ContactSectionProps) {
   const { contact, contactEndpoint } = content;
   const [values, setValues] = useState<ContactValues>(EMPTY_CONTACT);
@@ -94,71 +97,73 @@ export function ContactSection({ section, content }: ContactSectionProps) {
     }
   }
 
-  const fieldClass = (invalid: boolean) =>
-    `w-full rounded-lg border bg-obsidian px-4 py-3 text-[0.95rem] text-chalk placeholder:text-ash/50 transition-colors focus:outline-none ${
-      invalid ? 'border-rose-400/70 focus:border-rose-300' : 'border-[var(--hairline-strong)] focus:border-mint'
-    }`;
-
   const mailtoHref = contact.email ? buildMailto(contact.email, values) : null;
 
   return (
-    <SectionShell section={section} lede="Open to conversations about security operations, detection, and entry-level opportunities.">
-      <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+    <SectionShell
+      section={section}
+      tone="deep"
+      lede="Open to conversations about security operations, detection, and entry-level opportunities."
+    >
+      <div className="ledger grid gap-14 lg:grid-cols-12 lg:gap-10">
         <Reveal className="lg:col-span-5">
-          <p className="max-w-md text-lg leading-relaxed text-chalk/90">{contact.note}</p>
+          <p className="max-w-[46ch] text-[1.05rem] leading-[1.75] text-[var(--text-soft)]">{contact.note}</p>
 
-          <ul className="hairline-t mt-10" role="list">
-            <li className="border-b border-[var(--hairline)] py-5">
-              <p className="eyebrow text-ash/70">GitHub</p>
+          <ul className="mt-10 border-t-2 border-[var(--text)]" role="list">
+            <li className="border-b border-[var(--paper-line-strong)] py-5">
+              <p className="font-mono text-[var(--step--2)] uppercase tracking-[0.14em] text-[var(--text-faint)]">GitHub</p>
               <a
                 href={contact.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link mt-2 inline-flex items-center gap-2 font-display text-xl"
+                className="link mt-2 inline-flex items-center gap-2.5 font-display text-[1.35rem] leading-snug text-[var(--text)]"
               >
-                <Github aria-hidden="true" className="h-5 w-5" />
+                <Github aria-hidden="true" className="h-[1.15rem] w-[1.15rem] shrink-0 text-[var(--vermilion-text)]" />
                 github.com/Anuup-10
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
-            <li className="border-b border-[var(--hairline)] py-5">
-              <p className="eyebrow text-ash/70">Email</p>
+            <li className="border-b border-[var(--paper-line-strong)] py-5">
+              <p className="font-mono text-[var(--step--2)] uppercase tracking-[0.14em] text-[var(--text-faint)]">Email</p>
               {contact.email ? (
-                <a href={`mailto:${contact.email}`} className="link mt-2 inline-flex items-center gap-2 font-display text-xl">
-                  <Mail aria-hidden="true" className="h-5 w-5" />
+                <a
+                  href={`mailto:${contact.email}`}
+                  className="link mt-2 inline-flex items-center gap-2.5 font-display text-[1.35rem] leading-snug text-[var(--text)]"
+                >
+                  <Mail aria-hidden="true" className="h-[1.15rem] w-[1.15rem] shrink-0 text-[var(--vermilion-text)]" />
                   {contact.email}
                 </a>
               ) : (
-                <p className="mt-2 inline-flex items-center gap-2 font-display text-xl text-ash">
-                  <Mail aria-hidden="true" className="h-5 w-5" />
+                <p className="mt-2 inline-flex items-center gap-2.5 font-display text-[1.35rem] leading-snug text-[var(--text-soft)]">
+                  <Mail aria-hidden="true" className="h-[1.15rem] w-[1.15rem] shrink-0 text-[var(--text-faint)]" />
                   Email address pending
                 </p>
               )}
             </li>
-            <li className="border-b border-[var(--hairline)] py-5">
-              <p className="eyebrow text-ash/70">LinkedIn</p>
+            <li className="border-b border-[var(--paper-line-strong)] py-5">
+              <p className="font-mono text-[var(--step--2)] uppercase tracking-[0.14em] text-[var(--text-faint)]">LinkedIn</p>
               {contact.linkedin ? (
                 <a
                   href={contact.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="link mt-2 inline-flex items-center gap-2 font-display text-xl"
+                  className="link mt-2 inline-flex items-center gap-2.5 font-display text-[1.35rem] leading-snug text-[var(--text)]"
                 >
-                  <Linkedin aria-hidden="true" className="h-5 w-5" />
+                  <Linkedin aria-hidden="true" className="h-[1.15rem] w-[1.15rem] shrink-0 text-[var(--vermilion-text)]" />
                   LinkedIn profile
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               ) : (
-                <p className="mt-2 inline-flex items-center gap-2 font-display text-xl text-ash">
-                  <Linkedin aria-hidden="true" className="h-5 w-5" />
+                <p className="mt-2 inline-flex items-center gap-2.5 font-display text-[1.35rem] leading-snug text-[var(--text-soft)]">
+                  <Linkedin aria-hidden="true" className="h-[1.15rem] w-[1.15rem] shrink-0 text-[var(--text-faint)]" />
                   LinkedIn profile pending
                 </p>
               )}
             </li>
-            <li className="border-b border-[var(--hairline)] py-5">
-              <p className="eyebrow text-ash/70">Location</p>
-              <p className="mt-2 inline-flex items-center gap-2 font-display text-xl text-chalk">
-                <MapPin aria-hidden="true" className="h-5 w-5 text-mint" />
+            <li className="border-b border-[var(--paper-line-strong)] py-5">
+              <p className="font-mono text-[var(--step--2)] uppercase tracking-[0.14em] text-[var(--text-faint)]">Location</p>
+              <p className="mt-2 inline-flex items-center gap-2.5 font-display text-[1.35rem] leading-snug text-[var(--text)]">
+                <MapPin aria-hidden="true" className="h-[1.15rem] w-[1.15rem] shrink-0 text-[var(--teal)]" />
                 {contact.location}
               </p>
             </li>
@@ -166,160 +171,170 @@ export function ContactSection({ section, content }: ContactSectionProps) {
         </Reveal>
 
         <Reveal delay={0.08} className="lg:col-span-6 lg:col-start-7">
-          <form ref={formRef} onSubmit={onSubmit} noValidate className="surface p-6 sm:p-8" aria-label="Contact form">
-            <h3 className="font-display text-3xl text-chalk">Send a message</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ash">
-              Fields marked required. Nothing is sent until the form is connected to a delivery service and you press
-              send.
-            </p>
+          <form
+            ref={formRef}
+            onSubmit={onSubmit}
+            noValidate
+            className="fiche fiche--deep"
+            aria-label="Contact form"
+          >
+            <div className="px-2 pb-1 pt-2 sm:px-4 sm:pb-3 sm:pt-4">
+              <p className="font-mono text-[var(--step--1)] uppercase tracking-[0.14em] text-[var(--vermilion-text)]">
+                Transmission form
+              </p>
+              <h3 className="mt-3 font-display text-[clamp(1.9rem,3vw,2.6rem)] leading-[1.06] text-[var(--text)]">
+                Send a message
+              </h3>
+              <p className="mt-3 text-[0.92rem] leading-[1.7] text-[var(--text-soft)]">
+                Fields marked required. Nothing is sent until the form is connected to a delivery service and you press
+                send.
+              </p>
+              <div className="rule-ink mt-6" aria-hidden="true" />
 
-            <div className="mt-7 grid gap-5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="contact-name" className="eyebrow mb-2 block text-ash/80">
-                  Name <span className="text-mint">*</span>
-                </label>
-                <input
-                  id="contact-name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  maxLength={80}
-                  value={values.name}
-                  onChange={(e) => update('name', e.target.value)}
-                  onBlur={() => blur('name')}
-                  aria-invalid={Boolean(errors.name)}
-                  aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                  className={fieldClass(Boolean(errors.name))}
-                  placeholder="Your name"
-                />
-                {errors.name && (
-                  <p id="contact-name-error" className="mt-2 text-xs text-rose-300">
-                    {errors.name}
-                  </p>
+              <div className="mt-7 grid gap-x-6 gap-y-6 sm:grid-cols-2">
+                <div className="field">
+                  <label htmlFor="contact-name">
+                    Name <span className="text-[var(--vermilion-text)]" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    maxLength={80}
+                    value={values.name}
+                    onChange={(e) => update('name', e.target.value)}
+                    onBlur={() => blur('name')}
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                    placeholder="Your name"
+                  />
+                  {errors.name && (
+                    <p id="contact-name-error" className="field__error">
+                      {errors.name}
+                    </p>
+                  )}
+                </div>
+
+                <div className="field">
+                  <label htmlFor="contact-email">
+                    Email <span className="text-[var(--vermilion-text)]" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    required
+                    maxLength={254}
+                    value={values.email}
+                    onChange={(e) => update('email', e.target.value)}
+                    onBlur={() => blur('email')}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                    placeholder="you@example.com"
+                  />
+                  {errors.email && (
+                    <p id="contact-email-error" className="field__error">
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+
+                <div className="field sm:col-span-2">
+                  <label htmlFor="contact-subject">
+                    Subject <span className="text-[var(--vermilion-text)]" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="contact-subject"
+                    name="subject"
+                    type="text"
+                    required
+                    maxLength={120}
+                    value={values.subject}
+                    onChange={(e) => update('subject', e.target.value)}
+                    onBlur={() => blur('subject')}
+                    aria-invalid={Boolean(errors.subject)}
+                    aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
+                    placeholder="What would you like to discuss?"
+                  />
+                  {errors.subject && (
+                    <p id="contact-subject-error" className="field__error">
+                      {errors.subject}
+                    </p>
+                  )}
+                </div>
+
+                <div className="field sm:col-span-2">
+                  <label htmlFor="contact-message">
+                    Message <span className="text-[var(--vermilion-text)]" aria-hidden="true">*</span>
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows={6}
+                    required
+                    maxLength={2000}
+                    value={values.message}
+                    onChange={(e) => update('message', e.target.value)}
+                    onBlur={() => blur('message')}
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={errors.message ? 'contact-message-error' : 'contact-message-hint'}
+                    placeholder="Write your message here"
+                  />
+                  {errors.message ? (
+                    <p id="contact-message-error" className="field__error">
+                      {errors.message}
+                    </p>
+                  ) : (
+                    <p id="contact-message-hint" className={HINT_CLASS}>
+                      {values.message.length}/2000 characters
+                    </p>
+                  )}
+                </div>
+
+                {/* Honeypot field: hidden from people and assistive tech, visible to naive bots. */}
+                <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+                  <label htmlFor="contact-website">Leave this field empty</label>
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={values.website}
+                    onChange={(e) => update('website', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-5">
+                <button type="submit" className="btn btn--signal" disabled={status.state === 'submitting'}>
+                  <Send aria-hidden="true" className="h-4 w-4" />
+                  {status.state === 'submitting' ? 'Sending…' : 'Send message'}
+                </button>
+                {mailtoHref && (
+                  <a href={mailtoHref} className="link font-mono text-[var(--step--1)] uppercase tracking-[0.1em]">
+                    Or open in your email app
+                  </a>
                 )}
               </div>
 
-              <div>
-                <label htmlFor="contact-email" className="eyebrow mb-2 block text-ash/80">
-                  Email <span className="text-mint">*</span>
-                </label>
-                <input
-                  id="contact-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                  required
-                  maxLength={254}
-                  value={values.email}
-                  onChange={(e) => update('email', e.target.value)}
-                  onBlur={() => blur('email')}
-                  aria-invalid={Boolean(errors.email)}
-                  aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                  className={fieldClass(Boolean(errors.email))}
-                  placeholder="you@example.com"
-                />
-                {errors.email && (
-                  <p id="contact-email-error" className="mt-2 text-xs text-rose-300">
-                    {errors.email}
+              <div role="status" aria-live="polite" className="mt-6">
+                {status.state === 'notice' && (
+                  <p
+                    className={`border-l-2 pl-4 text-[0.9rem] leading-[1.7] text-[var(--text)] ${
+                      status.tone === 'ok'
+                        ? 'border-[var(--teal)]'
+                        : 'border-[var(--amber)]'
+                    }`}
+                  >
+                    {status.text}
                   </p>
                 )}
               </div>
-
-              <div className="sm:col-span-2">
-                <label htmlFor="contact-subject" className="eyebrow mb-2 block text-ash/80">
-                  Subject <span className="text-mint">*</span>
-                </label>
-                <input
-                  id="contact-subject"
-                  name="subject"
-                  type="text"
-                  required
-                  maxLength={120}
-                  value={values.subject}
-                  onChange={(e) => update('subject', e.target.value)}
-                  onBlur={() => blur('subject')}
-                  aria-invalid={Boolean(errors.subject)}
-                  aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
-                  className={fieldClass(Boolean(errors.subject))}
-                  placeholder="What would you like to discuss?"
-                />
-                {errors.subject && (
-                  <p id="contact-subject-error" className="mt-2 text-xs text-rose-300">
-                    {errors.subject}
-                  </p>
-                )}
-              </div>
-
-              <div className="sm:col-span-2">
-                <label htmlFor="contact-message" className="eyebrow mb-2 block text-ash/80">
-                  Message <span className="text-mint">*</span>
-                </label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={6}
-                  required
-                  maxLength={2000}
-                  value={values.message}
-                  onChange={(e) => update('message', e.target.value)}
-                  onBlur={() => blur('message')}
-                  aria-invalid={Boolean(errors.message)}
-                  aria-describedby={errors.message ? 'contact-message-error' : 'contact-message-hint'}
-                  className={`${fieldClass(Boolean(errors.message))} resize-y`}
-                  placeholder="Write your message here"
-                />
-                {errors.message ? (
-                  <p id="contact-message-error" className="mt-2 text-xs text-rose-300">
-                    {errors.message}
-                  </p>
-                ) : (
-                  <p id="contact-message-hint" className="mt-2 text-xs text-ash/70">
-                    {values.message.length}/2000 characters
-                  </p>
-                )}
-              </div>
-
-              {/* Honeypot field: hidden from people and assistive tech, visible to naive bots. */}
-              <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-                <label htmlFor="contact-website">Leave this field empty</label>
-                <input
-                  id="contact-website"
-                  name="website"
-                  type="text"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={values.website}
-                  onChange={(e) => update('website', e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="mt-7 flex flex-wrap items-center gap-4">
-              <button type="submit" className="btn-primary" disabled={status.state === 'submitting'}>
-                <Send aria-hidden="true" className="h-4 w-4" />
-                {status.state === 'submitting' ? 'Sending…' : 'Send message'}
-              </button>
-              {mailtoHref && (
-                <a href={mailtoHref} className="link text-sm">
-                  Or open in your email app
-                </a>
-              )}
-            </div>
-
-            <div role="status" aria-live="polite" className="mt-5">
-              {status.state === 'notice' && (
-                <p
-                  className={`rounded-xl border p-4 text-sm leading-relaxed ${
-                    status.tone === 'ok'
-                      ? 'border-mint/40 bg-mint/10 text-mint'
-                      : 'border-amber-300/30 bg-amber-300/[0.07] text-amber-100/90'
-                  }`}
-                >
-                  {status.text}
-                </p>
-              )}
             </div>
           </form>
         </Reveal>

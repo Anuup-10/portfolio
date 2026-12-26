@@ -1,5 +1,7 @@
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Command, ExternalLink, Terminal } from 'lucide-react';
+import type { MouseEvent } from 'react';
 import type { Owner } from '../content/types';
+import { ILLUSTRATIVE_DISCLAIMER } from '../content/portfolio';
 import type { SectionEntry } from '../lib/sections';
 
 interface FooterProps {
@@ -10,75 +12,126 @@ interface FooterProps {
   onOpenDiagnostics: () => void;
 }
 
+const GITHUB_LINKS = [
+  { label: 'GitHub — Anuup-10', href: 'https://github.com/Anuup-10' },
+  { label: 'artex-target', href: 'https://github.com/Anuup-10/artex-target' },
+  { label: 'artex-defence', href: 'https://github.com/Anuup-10/artex-defence' },
+] as const;
+
+/**
+ * Ink "Vault": logotype and positioning line, full section index, verified
+ * external links, disclaimer stamp, colophon and back-to-top.
+ */
 export function Footer({ owner, sections, onNavigate, onOpenPalette, onOpenDiagnostics }: FooterProps) {
   const year = new Date().getFullYear();
 
+  const handleSectionLink = (id: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    onNavigate(`#${id}`);
+  };
+
   return (
-    <footer className="relative border-t border-[var(--hairline)] pb-10 pt-16">
-      <div className="wrap">
-        <div className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <p className="font-mono text-sm tracking-[0.18em] text-chalk">[{owner.alias}]</p>
-            <p className="mt-4 max-w-sm font-display text-2xl leading-snug text-chalk/85">{owner.tagline}</p>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ash">
-              {owner.name} · {owner.location}. A static, self-contained portfolio with no third-party tracking.
+    <footer className="bg-[var(--ink)] text-[var(--text-invert)]">
+      <div className="mx-auto w-full max-w-[var(--shell)] px-[var(--gutter)] pb-10 pt-16 sm:pt-20">
+        <div className="grid gap-12 border-b border-[var(--ink-line)] pb-12 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5">
+            <a
+              href="#top"
+              className="inline-flex items-center gap-1 font-mono text-[0.95rem] font-semibold uppercase tracking-[0.14em] text-[var(--text-invert)]"
+              onClick={handleSectionLink('top')}
+            >
+              <span>{owner.alias}</span>
+              <span aria-hidden="true" className="text-[var(--vermilion-bright)]">
+                ▍
+              </span>
+            </a>
+            <p className="mt-4 max-w-[38ch] font-display text-[length:var(--step-2)] leading-[1.15] text-[var(--text-invert)]">
+              {owner.tagline}
             </p>
+            <p className="mt-3 max-w-[46ch] text-[0.92rem] leading-relaxed text-[var(--text-invert-soft)]">
+              {owner.name} · {owner.location}. Static, self-contained portfolio with no third-party
+              tracking.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <button type="button" className="btn btn--ghost-invert" onClick={onOpenPalette}>
+                <Command aria-hidden="true" className="h-4 w-4" />
+                Jump menu
+              </button>
+              <button
+                type="button"
+                className="inline-flex min-h-10 items-center gap-2 border border-[var(--ink-line)] px-3 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-[var(--text-invert-soft)]"
+                onClick={onOpenDiagnostics}
+                aria-label="Open technical diagnostics panel"
+              >
+                <Terminal aria-hidden="true" className="h-3.5 w-3.5" />
+                <span aria-hidden="true">sys://diagnostics</span>
+              </button>
+            </div>
           </div>
 
-          <nav aria-label="Footer" className="md:col-span-4 md:col-start-7">
-            <p className="eyebrow text-ash/70">Sections</p>
-            <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2" role="list">
-              {sections.map((s) => (
-                <li key={s.id}>
+          <nav className="lg:col-span-4 lg:col-start-7" aria-label="Section index">
+            <h2 className="font-mono text-[0.66rem] uppercase tracking-[0.2em] text-[var(--text-invert-soft)]">
+              Section index
+            </h2>
+            <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2" role="list">
+              {sections.map((section) => (
+                <li key={section.id}>
                   <a
-                    href={`#${s.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(`#${s.id}`);
-                    }}
-                    className="link text-sm"
+                    href={`#${section.id}`}
+                    onClick={handleSectionLink(section.id)}
+                    className="group inline-flex min-h-8 items-baseline gap-3 text-[0.92rem] text-[var(--text-invert)] hover:text-[var(--vermilion-bright)]"
                   >
-                    <span className="font-mono text-[0.7rem] text-mint">{s.number}</span> {s.label}
+                    <span aria-hidden="true" className="font-mono text-[0.66rem] text-[var(--text-invert-soft)]">
+                      {section.number}
+                    </span>
+                    <span>{section.label}</span>
                   </a>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <div className="md:col-span-2 md:col-start-11">
-            <p className="eyebrow text-ash/70">Quick actions</p>
-            <div className="mt-4 flex flex-col items-start gap-3">
-              <button type="button" onClick={onOpenPalette} className="link text-sm">
-                Jump menu <kbd className="ml-1 rounded border border-[var(--hairline-strong)] px-1.5 py-0.5 font-mono text-[0.65rem] text-ash">/</kbd>
-              </button>
-              <a
-                href="#top"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('#top');
-                }}
-                className="link inline-flex items-center gap-1.5 text-sm"
-              >
-                <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
-                Back to top
-              </a>
-            </div>
+          <div className="lg:col-span-3 lg:col-start-11">
+            <h2 className="font-mono text-[0.66rem] uppercase tracking-[0.2em] text-[var(--text-invert-soft)]">
+              Source &amp; code
+            </h2>
+            <ul className="mt-5 space-y-2.5" role="list">
+              {GITHUB_LINKS.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-start gap-1.5 text-[0.9rem] leading-snug text-[var(--text-invert)] underline decoration-[var(--ink-line)] underline-offset-4 hover:text-[var(--vermilion-bright)]"
+                  >
+                    <span>{link.label}</span>
+                    <ExternalLink aria-hidden="true" className="mt-1 h-3 w-3 shrink-0" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        <div className="hairline-t mt-14 flex flex-col gap-4 pt-6 text-xs text-ash/70 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {year} {owner.name}. All sample investigation data on this site is illustrative and sanitised.
+        <div className="flex flex-col gap-5 border-b border-[var(--ink-line)] py-8 sm:flex-row sm:items-start sm:gap-6">
+          <span className="stamp stamp--vermilion w-fit shrink-0">ILLUSTRATIVE</span>
+          <p className="max-w-[86ch] text-[0.84rem] leading-[1.7] text-[var(--text-invert-soft)]">
+            {ILLUSTRATIVE_DISCLAIMER}
           </p>
-          <button
-            type="button"
-            onClick={onOpenDiagnostics}
-            className="link inline-flex items-center gap-2 font-mono text-[0.7rem] tracking-wider text-ash/60 hover:text-mint"
-            aria-label="Open technical diagnostics panel"
+        </div>
+
+        <div className="flex flex-col-reverse gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-[var(--text-invert-soft)]">
+            © {year} {owner.name}
+          </p>
+          <a
+            href="#top"
+            onClick={handleSectionLink('top')}
+            className="inline-flex min-h-10 w-fit items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-[var(--text-invert)] hover:text-[var(--vermilion-bright)]"
           >
-            <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-mint/70" />
-            sys://diagnostics
-          </button>
+            <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
+            <span>Back to top</span>
+          </a>
         </div>
       </div>
     </footer>

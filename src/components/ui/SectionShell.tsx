@@ -1,44 +1,60 @@
 import type { ReactNode } from 'react';
 import type { SectionEntry } from '../../lib/sections';
 
+type SheetTone = 'paper' | 'deep' | 'ink';
+
 interface SectionShellProps {
   section: SectionEntry;
   children: ReactNode;
   className?: string;
   /** Optional short line under the heading. */
   lede?: ReactNode;
+  /** Surface tone for the whole sheet. Defaults to warm paper. */
+  tone?: SheetTone;
+  /** Optional mono readout shown top-right of the sheet head (e.g. "08 NODES"). */
+  readout?: ReactNode;
 }
 
 /**
- * Consistent chapter frame: mono number, editorial heading, hairline rule.
+ * SIGNAL LEDGER sheet: a full-bleed section in the ruled ledger.
+ * Renders `.sheet sheet--<tone>` with a `.sheet-head` carrying the oversized
+ * section index, mono kicker, Fraunces title, optional lead and `.rule-ink`.
  * The heading is the accessible name of the section via aria-labelledby.
  */
-export function SectionShell({ section, children, className = '', lede }: SectionShellProps) {
+export function SectionShell({
+  section,
+  children,
+  className = '',
+  lede,
+  tone = 'paper',
+  readout,
+}: SectionShellProps) {
   const headingId = `${section.id}-heading`;
+  const sectionClassName = ['sheet', `sheet--${tone}`, className].filter(Boolean).join(' ');
+
   return (
-    <section
-      id={section.id}
-      aria-labelledby={headingId}
-      tabIndex={-1}
-      className={`relative scroll-mt-24 py-24 sm:py-32 ${className}`}
-    >
-      <div className="wrap">
-        <header className="hairline-t grid gap-6 pt-8 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-8">
-            <p className="eyebrow flex items-center gap-3">
-              <span className="text-mint">{section.number}</span>
-              <span aria-hidden="true" className="inline-block h-px w-8 bg-[var(--hairline-strong)]" />
-              <span>{section.label}</span>
-            </p>
-            <h2 id={headingId} className="mt-4 text-[clamp(2rem,4.6vw,3.9rem)] leading-[1.02] text-chalk">
-              {section.heading}
-            </h2>
-          </div>
-          <div className="md:col-span-4 md:text-right">
-            {lede ? <p className="max-w-sm text-sm leading-relaxed text-ash md:ml-auto">{lede}</p> : null}
-          </div>
+    <section id={section.id} aria-labelledby={headingId} tabIndex={-1} className={sectionClassName}>
+      <div className="ledger">
+        <header className="sheet-head">
+          <span className="sheet-index" aria-hidden="true">
+            {section.number}
+          </span>
+          <p className="sheet-kicker">
+            <span className="sheet-kicker__symbol" aria-hidden="true">
+              §
+            </span>
+            <span>
+              {section.number} — {section.label.toUpperCase()}
+            </span>
+          </p>
+          {readout ? <p className="sheet-readout">{readout}</p> : null}
+          <h2 id={headingId} className="sheet-title">
+            {section.heading}
+          </h2>
+          {lede ? <p className="sheet-lead">{lede}</p> : null}
+          <div className="rule-ink" aria-hidden="true" />
         </header>
-        <div className="mt-14">{children}</div>
+        <div className="sheet-body">{children}</div>
       </div>
     </section>
   );

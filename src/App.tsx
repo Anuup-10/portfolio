@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { Hero } from './components/hero/Hero';
-import type { NeuralNode } from './components/hero/NeuralNetwork';
+import type { TraceNode } from './components/hero/NerveTrace';
 import { CommandPalette } from './components/CommandPalette';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
 import { Toast } from './components/Toast';
@@ -15,17 +15,18 @@ import { IntelligenceSection } from './components/sections/IntelligenceSection';
 import { InvestigationsSection } from './components/sections/InvestigationsSection';
 import { JourneySection } from './components/sections/JourneySection';
 import { ProjectsSection } from './components/sections/ProjectsSection';
+import { ResponseSection } from './components/sections/ResponseSection';
 import { portfolio } from './content/portfolio';
 import type { SectionId } from './content/types';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useScrollSpy } from './hooks/useScrollSpy';
 import { getNodeSections, getSections, type SectionEntry } from './lib/sections';
 
-// Content is static, so sections and sculpture nodes are computed once at module scope.
-// A stable array identity keeps the canvas sculpture from re-initialising on each render.
+// Content is static, so sections and nerve-trace stations are computed once at
+// module scope. A stable array identity keeps the trace deterministic on rerender.
 const SECTIONS: SectionEntry[] = getSections(portfolio);
-const NODES: NeuralNode[] = getNodeSections(portfolio).flatMap((s) =>
-  s.nodeLabel ? [{ id: s.id, label: s.nodeLabel }] : [],
+const NODES: TraceNode[] = getNodeSections(portfolio).flatMap((s) =>
+  s.nodeLabel ? [{ id: s.id, label: s.nodeLabel, heading: s.heading }] : [],
 );
 const SECTION_IDS: SectionId[] = SECTIONS.map((s) => s.id);
 
@@ -168,10 +169,17 @@ export function App() {
       />
 
       <main id="main" tabIndex={-1}>
-        <Hero owner={portfolio.owner} nodes={NODES} onNavigate={goToSection} />
+        <Hero
+          owner={portfolio.owner}
+          nodes={NODES}
+          active={active}
+          onNavigate={goToSection}
+          onOpenPalette={openPalette}
+        />
         <IdentitySection section={findSection('identity')} content={portfolio} />
         <IntelligenceSection section={findSection('intelligence')} content={portfolio} />
         <InvestigationsSection section={findSection('investigations')} content={portfolio} />
+        <ResponseSection section={findSection('response')} content={portfolio} />
         <ProjectsSection section={findSection('projects')} content={portfolio} />
         <JourneySection section={findSection('journey')} content={portfolio} />
         <EducationSection section={findSection('education')} content={portfolio} />

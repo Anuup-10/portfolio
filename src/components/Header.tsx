@@ -1,10 +1,9 @@
-import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
-import { Command, Menu, X } from 'lucide-react';
+import { Command } from 'lucide-react';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import type { SectionId } from '../content/types';
-import { useLockBodyScroll } from '../hooks/useLockBodyScroll';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import type { SectionEntry } from '../lib/sections';
+import type { SectionId } from '../content/types';
 
 interface HeaderProps {
   alias: string;
@@ -14,153 +13,99 @@ interface HeaderProps {
   onOpenPalette: () => void;
 }
 
-export function Header({ alias, sections, active, onNavigate, onOpenPalette }: HeaderProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
+function formatUtcTime(date: Date) {
+  const hours = String(date.getUTCHours()).padStart(2, '0');
+  const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
+/**
+ * Top instrument strip: logotype (scrolls to top), section readout, scroll
+ * progress trace, status LED with UTC clock and the command-palette trigger.
+ */
+export function Header({ alias, sections, active, onOpenPalette }: HeaderProps) {
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 30, mass: 0.4 });
-  useLockBodyScroll(menuOpen);
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 30, mass: 0.4 });
+  const [utc, setUtc] = useState(() => formatUtcTime(new Date()));
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen]);
+    const timer = window.setInterval(() => setUtc(formatUtcTime(new Date())), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
-  const go = (id: SectionId) => {
-    setMenuOpen(false);
-    onNavigate(id);
+  const activeIndex = active ? sections.findIndex((section) => section.id === active) : -1;
+  const activeEntry = activeIndex >= 0 ? sections[activeIndex] : null;
+  const total = String(sections.length).padStart(2, '0');
+  const current = activeEntry ? String(activeIndex + 1).padStart(2, '0') : '--';
+
+  const goTop = () => {
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      <div className="border-b border-[var(--hairline)] bg-obsidian/80 backdrop-blur-md supports-[backdrop-filter]:bg-obsidian/65">
-        <div className="wrap flex h-16 items-center justify-between gap-4">
-          <a
-            href="#top"
-            onClick={(e) => {
-              e.preventDefault();
-              setMenuOpen(false);
-              window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-            }}
-            className="group inline-flex items-baseline gap-1.5 font-mono text-sm font-medium tracking-[0.18em] text-chalk"
-            aria-label={`${alias} — back to top`}
-          >
-            <span aria-hidden="true" className="text-mint">[</span>
-            <span>{alias}</span>
-            <span aria-hidden="true" className="text-mint">]</span>
-          </a>
+    <header className="instrument">
+      <div className="mx-auto flex h-full w-full max-w-[var(--shell)] items-center gap-3 px-[var(--gutter)] sm:gap-5">
+        <button
+          type="button"
+          className="instrument-brand inline-flex min-h-11 shrink-0 items-center gap-1 font-mono text-[0.76rem] font-semibold uppercase tracking-[0.14em] text-[var(--text-invert)] sm:text-[0.82rem]"
+          onClick={goTop}
+        >
+          <span>{alias}</span>
+          <span aria-hidden="true" className="text-[var(--vermilion-bright)]">
+            ▍
+          </span>
+        </button>
 
-          <nav aria-label="Primary" className="hidden lg:block">
-            <ul className="flex items-center gap-5 xl:gap-7">
-              {sections.map((section) => {
-                const isActive = active === section.id;
-                return (
-                  <li key={section.id}>
-                    <a
-                      href={`#${section.id}`}
-                      aria-current={isActive ? 'location' : undefined}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        go(section.id);
-                      }}
-                      className={`relative inline-flex items-baseline gap-1.5 font-mono text-[0.66rem] uppercase tracking-[0.15em] transition-colors ${
-                        isActive ? 'text-mint' : 'text-ash hover:text-chalk'
-                      }`}
-                    >
-                      <span className="text-[0.58rem] text-ash/55">{section.number}</span>
-                      <span>{section.label}</span>
-                      {isActive && (
-                        <span aria-hidden="true" className="absolute -bottom-2 left-0 right-0 h-px bg-mint" />
-                      )}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+        <p className="instrument-readout min-w-0 flex-1 truncate font-mono text-[0.66rem] uppercase tracking-[0.16em] text-[var(--text-invert-soft)] sm:text-[0.72rem]">
+          <span>
+            § {current}/{total}
+          </span>
+          {activeEntry ? (
+            <>
+              <span aria-hidden="true" className="mx-1.5 text-[var(--vermilion-bright)] sm:mx-2">
+                ·
+              </span>
+              <span className="hidden text-[var(--text-invert)] sm:inline">
+                {activeEntry.label.toUpperCase()}
+              </span>
+            </>
+          ) : null}
+        </p>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenPalette}
-              className="hidden items-center gap-2 rounded-full border border-[var(--hairline-strong)] px-3 py-1.5 font-mono text-[0.66rem] uppercase tracking-[0.14em] text-ash transition-colors hover:border-mint/50 hover:text-chalk sm:inline-flex"
-              aria-label="Open command palette"
-            >
-              <Command aria-hidden="true" size={13} />
-              <span>Jump</span>
-              <kbd className="rounded border border-[var(--hairline-strong)] px-1.5 py-px text-[0.6rem] text-ash/80">/</kbd>
-            </button>
-            <button
-              type="button"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-strong)] text-chalk lg:hidden"
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              onClick={() => setMenuOpen((v) => !v)}
-            >
-              {menuOpen ? <X aria-hidden="true" size={18} /> : <Menu aria-hidden="true" size={18} />}
-            </button>
-          </div>
-        </div>
-        {!reduced && (
-          <motion.div
+        <span className="instrument-status hidden shrink-0 items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-[var(--text-invert-soft)] md:inline-flex">
+          <span
             aria-hidden="true"
-            className="h-px origin-left bg-mint/80"
-            style={{ scaleX: progress }}
+            className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--teal-bright)]"
+            style={reduced ? undefined : { animation: 'ledger-blink 2.4s steps(1, end) infinite' }}
           />
-        )}
+          <span>UTC {utc}</span>
+        </span>
+
+        <button
+          type="button"
+          className="instrument-trigger inline-flex min-h-11 shrink-0 items-center gap-2 border border-[var(--ink-line)] px-2.5 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-[var(--text-invert)] sm:px-3"
+          onClick={onOpenPalette}
+          aria-label="Open command palette"
+        >
+          <Command aria-hidden="true" className="h-3.5 w-3.5 text-[var(--vermilion-bright)]" />
+          <span className="hidden lg:inline">Jump</span>
+          <kbd
+            aria-hidden="true"
+            className="hidden rounded-[2px] border border-[var(--ink-line)] px-1.5 py-0.5 text-[0.6rem] text-[var(--text-invert-soft)] sm:inline-block"
+          >
+            /
+          </kbd>
+        </button>
       </div>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            id="mobile-menu"
-            initial={reduced ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduced ? undefined : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-[var(--hairline)] bg-obsidian/97 backdrop-blur-md lg:hidden"
-          >
-            <nav aria-label="Mobile" className="wrap py-6">
-              <ul className="grid gap-1">
-                {sections.map((section) => (
-                  <li key={section.id}>
-                    <a
-                      href={`#${section.id}`}
-                      aria-current={active === section.id ? 'location' : undefined}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        go(section.id);
-                      }}
-                      className={`flex items-baseline justify-between border-b border-[var(--hairline)] py-3.5 ${
-                        active === section.id ? 'text-mint' : 'text-chalk'
-                      }`}
-                    >
-                      <span className="font-display text-2xl">{section.label}</span>
-                      <span className="font-mono text-xs tracking-[0.16em] text-ash/70">{section.number}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onOpenPalette();
-                }}
-                className="btn-secondary mt-6 w-full justify-center"
-              >
-                <Command aria-hidden="true" size={15} />
-                Open command palette
-              </button>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className="instrument-trace absolute inset-x-0 bottom-0 h-px" aria-hidden="true">
+        <motion.span
+          className="block h-full w-full origin-left bg-[var(--vermilion-bright)]"
+          style={{ scaleX: reduced ? scrollYProgress : smoothProgress }}
+        />
+      </div>
     </header>
   );
 }

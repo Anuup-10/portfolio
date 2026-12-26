@@ -90,10 +90,22 @@ describe('CommandPalette', () => {
     expect(screen.queryAllByRole('option')).toHaveLength(0);
   });
 
-  it('lists all seven sections plus system commands', () => {
+  it('lists all eight sections plus system commands', () => {
     setup();
     const options = screen.getAllByRole('option');
-    // 7 visible sections + /signal, /whoami, /ping, /help
-    expect(options.length).toBe(11);
+    // 8 visible sections (incl. Incident Response) + /signal, /whoami, /ping, /help
+    expect(options.length).toBe(12);
+  });
+
+  it.each(['/ir', '/response'])('navigates to Incident Response via the %s alias', async (alias) => {
+    const { onClose, onNavigate } = setup();
+    const input = screen.getByRole('combobox', { name: /search sections and commands/i });
+    fireEvent.change(input, { target: { value: alias } });
+    const options = screen.getAllByRole('option');
+    expect(options[0]).toHaveAccessibleName(/from alert to lessons learned/i);
+    expect(options[0]).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(onNavigate).toHaveBeenCalledWith('response'));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

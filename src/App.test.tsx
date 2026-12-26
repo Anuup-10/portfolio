@@ -3,13 +3,14 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { App } from './App';
 
 describe('App smoke test', () => {
-  it('renders the hero, the seven visible sections and the skip link', () => {
+  it('renders the hero, the eight visible sections and the skip link', () => {
     const { container } = render(<App />);
 
     expect(screen.getByRole('link', { name: /skip to content/i })).toHaveAttribute('href', '#main');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       /I explore the space between\s*signal & threat\./i,
     );
+    expect(screen.getByRole('button', { name: 'Open command palette' })).toBeInTheDocument();
 
     const ids = Array.from(container.querySelectorAll('main > section[id]')).map((el) => el.id);
     expect(ids).toEqual([
@@ -17,17 +18,21 @@ describe('App smoke test', () => {
       'identity',
       'intelligence',
       'investigations',
+      'response',
       'projects',
       'journey',
       'education',
       'contact',
     ]);
 
-    // Sections are numbered 01–07 while certifications are hidden.
-    for (const [index, id] of ids.slice(1).entries()) {
+    // Sections 01–08 are numbered; the hero (#top) is not.
+    const numbered = ids.filter((id) => id !== 'top');
+    for (const [index, id] of numbered.entries()) {
       const section = container.querySelector(`#${id}`)!;
       expect(section.textContent).toContain(String(index + 1).padStart(2, '0'));
     }
+    expect(container.querySelector('#top')!.textContent).not.toMatch(/§\s*\d{2}\/\d{2}/);
+
     expect(screen.queryByRole('heading', { name: /verified knowledge/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /certifications/i })).not.toBeInTheDocument();
   });
@@ -58,10 +63,23 @@ describe('App smoke test', () => {
     expect(await screen.findByRole('dialog', { name: /technical readout/i })).toBeInTheDocument();
   });
 
-  it('exposes the neural sculpture nodes as buttons that match sections', () => {
+  it('exposes the nerve-trace stations as buttons that match sections', () => {
     render(<App />);
     const group = screen.getByRole('group', { name: /interactive section network/i });
-    const labels = Array.from(group.querySelectorAll('button')).map((b) => b.getAttribute('data-node'));
-    expect(labels).toEqual(['identity', 'intelligence', 'investigations', 'projects', 'journey', 'contact']);
+    const buttons = Array.from(group.querySelectorAll('button'));
+    expect(buttons.map((b) => b.getAttribute('data-node'))).toEqual([
+      'identity',
+      'intelligence',
+      'investigations',
+      'response',
+      'projects',
+      'journey',
+      'contact',
+    ]);
+    for (const button of buttons) {
+      expect(button).toHaveAttribute('type', 'button');
+      expect(button.getAttribute('aria-label')).toMatch(/^Go to .+/);
+    }
+    expect(group.querySelectorAll('[aria-current="true"]').length).toBe(1);
   });
 });

@@ -1,129 +1,105 @@
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { useMemo, useRef } from 'react';
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, Command } from 'lucide-react';
+import type { MouseEvent } from 'react';
 import type { Owner, SectionId } from '../../content/types';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { NeuralNetwork, type NeuralNode } from './NeuralNetwork';
+import { NerveTrace, type TraceNode } from './NerveTrace';
 
 interface HeroProps {
   owner: Owner;
-  nodes: NeuralNode[];
+  nodes: TraceNode[];
+  active: SectionId | null;
   onNavigate: (id: SectionId) => void;
+  onOpenPalette?: () => void;
 }
 
-export function Hero({ owner, nodes, onNavigate }: HeroProps) {
-  const ref = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-
-  const textY = useTransform(scrollYProgress, [0, 1], [0, -36]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.05]);
-  const artScale = useTransform(scrollYProgress, [0, 1], [1, 1.32]);
-  const artOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.08]);
-
-  // Stable identity for the canvas effect — nodes come from static content.
-  const stableNodes = useMemo(() => nodes, [nodes]);
-
-  const meta: { key: string; value: string }[] = [
-    { key: 'Identity', value: owner.name },
-    { key: 'Domain', value: 'Cybersecurity' },
-    { key: 'Focus', value: 'SOC / SIEM / Network Security' },
-    { key: 'Location', value: owner.location },
-  ];
-  if (owner.status.openToOpportunities) meta.push({ key: 'Status', value: owner.status.label });
+/**
+ * Signal Chamber: the ink opening spread. An editorial headline and factual
+ * identity sit beside the interactive nerve trace that links the seven
+ * narrative sections.
+ */
+export function Hero({ owner, nodes, active, onNavigate, onOpenPalette }: HeroProps) {
+  const handleAnchor = (id: SectionId) => (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    onNavigate(id);
+  };
 
   return (
-    <section
-      id="top"
-      ref={ref}
-      aria-labelledby="hero-heading"
-      className="relative overflow-hidden pt-28 sm:pt-32 lg:pt-36"
-    >
-      {/* Background architecture */}
-      <div aria-hidden="true" className="blueprint pointer-events-none absolute inset-0 opacity-70" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-40 top-10 h-[34rem] w-[34rem] rounded-full opacity-60 blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(67,230,177,0.10), transparent 62%)' }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-32 bottom-0 h-[28rem] w-[28rem] rounded-full opacity-60 blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(84,200,232,0.08), transparent 62%)' }}
-      />
+    <section id="top" aria-labelledby="hero-heading" className="chamber">
+      <div className="mx-auto grid w-full max-w-[var(--shell)] items-center gap-12 px-[var(--gutter)] py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:py-24">
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.68rem] uppercase tracking-[0.2em] text-[var(--text-invert-soft)]">
+            <span className="text-[var(--vermilion-bright)]">{owner.alias}</span>
+            <span aria-hidden="true" className="inline-block h-px w-6 bg-[var(--ink-line)]" />
+            <span>{owner.tagline}</span>
+          </p>
 
-      <div className="wrap relative">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-6">
-          <motion.div className="lg:col-span-7" style={reduced ? undefined : { y: textY, opacity: textOpacity }}>
-            <p className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="inline-flex items-center gap-2 text-mint">
-                <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-mint" />
-                {owner.alias}
-              </span>
-              <span aria-hidden="true" className="h-px w-6 bg-[var(--hairline-strong)]" />
-              <span className="normal-case tracking-[0.14em] text-ash">{owner.tagline}</span>
+          <h1
+            id="hero-heading"
+            className="mt-6 font-display text-[length:var(--step-4)] text-[var(--text-invert)]"
+            style={{ fontWeight: 380, lineHeight: 1.02 }}
+          >
+            <span className="block">{owner.headlineLead}</span>{' '}
+            <em className="it block text-[var(--vermilion-bright)]">{owner.headlineAccent}</em>
+          </h1>
+
+          <p className="mt-7 max-w-[56ch] text-[1.05rem] leading-[1.75] text-[var(--text-invert-soft)] sm:text-[1.12rem]">
+            {owner.intro}
+          </p>
+
+          {owner.status.openToOpportunities ? (
+            <p className="mt-5 inline-flex items-center gap-2 border border-[var(--ink-line)] px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-[var(--text-invert)]">
+              <span
+                aria-hidden="true"
+                className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--teal-bright)]"
+              />
+              {owner.status.label}
             </p>
+          ) : null}
 
-            <h1
-              id="hero-heading"
-              className="mt-7 text-[clamp(2.6rem,7.2vw,6.3rem)] font-medium leading-[0.94] tracking-[-0.02em] text-chalk"
+          <div className="mt-9 flex flex-wrap items-center gap-3 sm:gap-4">
+            <a
+              href="#investigations"
+              className="btn btn--signal-invert"
+              onClick={handleAnchor('investigations')}
             >
-              <span className="block">{owner.headlineLead}</span>
-              <span className="italic-accent mt-1 block font-display italic">{owner.headlineAccent}</span>
-            </h1>
-
-            <p className="mt-8 max-w-xl text-base leading-relaxed text-ash sm:text-lg">{owner.intro}</p>
-
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <a
-                href="#projects"
-                className="btn-primary"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('projects');
-                }}
-              >
-                Explore my work
-                <ArrowDownRight aria-hidden="true" size={16} strokeWidth={2} />
-              </a>
-              <a
-                href="#contact"
-                className="btn-secondary"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('contact');
-                }}
-              >
-                Get in touch
-                <ArrowUpRight aria-hidden="true" size={16} strokeWidth={2} />
-              </a>
-            </div>
-          </motion.div>
-
-          <div className="relative lg:col-span-5">
-            <p className="eyebrow mb-2 flex items-center justify-between text-ash">
-              <span>Signal map</span>
-              <span className="text-[0.6rem] normal-case tracking-[0.16em] text-ash/70">Select a node to open its section</span>
-            </p>
-            <motion.div
-              className="relative -mx-4 sm:mx-0"
-              style={reduced ? undefined : { scale: artScale, opacity: artOpacity, transformOrigin: '50% 45%' }}
-            >
-              <NeuralNetwork nodes={stableNodes} onSelect={onNavigate} />
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 bottom-2 hidden h-px bg-[var(--hairline)] sm:block" />
-            </motion.div>
+              View investigations
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </a>
+            {onOpenPalette ? (
+              <button type="button" className="btn btn--ghost-invert" onClick={onOpenPalette}>
+                <Command aria-hidden="true" className="h-4 w-4" />
+                Jump menu
+              </button>
+            ) : null}
+            <a href="#contact" className="link ml-1 text-[var(--text-invert)]" onClick={handleAnchor('contact')}>
+              Get in touch
+            </a>
           </div>
+
+          <dl className="mt-12 grid grid-cols-1 gap-x-8 gap-y-5 border-t border-[var(--ink-line)] pt-7 sm:grid-cols-3">
+            <div className="min-w-0">
+              <dt className="font-mono text-[0.62rem] uppercase tracking-[0.18em] text-[var(--text-invert-soft)]">
+                Identity
+              </dt>
+              <dd className="mt-1.5 text-[0.95rem] text-[var(--text-invert)]">{owner.name}</dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="font-mono text-[0.62rem] uppercase tracking-[0.18em] text-[var(--text-invert-soft)]">
+                Based in
+              </dt>
+              <dd className="mt-1.5 text-[0.95rem] text-[var(--text-invert)]">{owner.location}</dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="font-mono text-[0.62rem] uppercase tracking-[0.18em] text-[var(--text-invert-soft)]">
+                Focus
+              </dt>
+              <dd className="mt-1.5 text-[0.95rem] leading-relaxed text-[var(--text-invert)]">{owner.role}</dd>
+            </div>
+          </dl>
         </div>
 
-        {/* Metadata strip */}
-        <dl className="hairline-t mt-14 grid grid-cols-2 gap-x-6 gap-y-5 pb-10 pt-6 sm:mt-16 md:grid-cols-5">
-          {meta.map((item) => (
-            <div key={item.key}>
-              <dt className="eyebrow text-ash/70">{item.key}</dt>
-              <dd className="mt-1.5 text-sm text-chalk">{item.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="min-w-0">
+          <NerveTrace nodes={nodes} active={active} onNavigate={onNavigate} />
+        </div>
       </div>
     </section>
   );

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Reveal } from '../ui/Reveal';
 import { SectionShell } from '../ui/SectionShell';
 import type { PortfolioContent, TimelineItem } from '../../content/types';
@@ -15,91 +14,62 @@ const STATUS_LABEL: Record<TimelineItem['status'], string> = {
   earlier: 'Earlier',
 };
 
+const STATUS_STAMP: Record<TimelineItem['status'], string> = {
+  ongoing: 'stamp stamp--teal',
+  'in-progress': 'stamp stamp--amber',
+  earlier: 'stamp',
+};
+
+/**
+ * Ruled timeline in content order. Each entry reads as a ledger row: a mono
+ * period rail on the left, then title, summary and tags. Status is stated as
+ * supplied — never inferred.
+ */
 export function JourneySection({ section, content }: JourneySectionProps) {
   const items = content.journey;
-  const [selected, setSelected] = useState(0);
-  const active = items[selected] ?? items[0];
 
   return (
     <SectionShell
       section={section}
+      tone="deep"
       lede="Only milestones that are confirmed are shown. A period appears where one is known and stays open where it is not."
     >
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-        <Reveal className="lg:col-span-5">
-          <div className="relative">
-            <span aria-hidden="true" className="absolute bottom-4 left-[7px] top-4 w-px bg-[var(--hairline-strong)]" />
-            <ol role="list">
-            {items.map((item, i) => {
-              const isActive = i === selected;
-              return (
-                <li key={item.id} className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setSelected(i)}
-                    aria-pressed={isActive}
-                    className="group grid w-full grid-cols-[16px_1fr] items-start gap-5 pb-9 text-left"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`relative z-10 mt-2 h-[15px] w-[15px] rounded-full border-2 bg-obsidian transition-colors ${
-                        isActive ? 'border-mint' : 'border-ash/50 group-hover:border-mint/70'
-                      }`}
-                    >
-                      {isActive && <span className="absolute inset-[3px] rounded-full bg-mint" />}
+      <ol className="ledger" role="list">
+        {items.map((item, i) => (
+          <li key={item.id}>
+            <Reveal delay={Math.min(i, 3) * 0.05}>
+              <article className="fiche fiche--deep">
+                <div className="grid gap-x-8 gap-y-4 md:grid-cols-[10.5rem_minmax(0,1fr)] md:items-start">
+                  <div className="flex flex-col items-start gap-2.5 border-l-2 border-[var(--paper-line-strong)] pl-4">
+                    <span className="font-mono text-[var(--step--1)] uppercase tracking-[0.14em] text-[var(--text-soft)]">
+                      {item.period ?? 'Period not stated'}
                     </span>
-                    <span>
-                      <span
-                        className={`block font-mono text-[0.66rem] uppercase tracking-[0.18em] ${
-                          isActive ? 'text-mint' : 'text-ash/70'
-                        }`}
-                      >
-                        {item.period ?? 'Period not stated'} · {STATUS_LABEL[item.status]}
-                      </span>
-                      <span
-                        className={`mt-1.5 block font-display text-2xl leading-tight transition-colors ${
-                          isActive ? 'text-chalk' : 'text-ash group-hover:text-chalk'
-                        }`}
-                      >
-                        {item.title}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-            </ol>
-          </div>
-        </Reveal>
+                    <span className={STATUS_STAMP[item.status]}>{STATUS_LABEL[item.status]}</span>
+                  </div>
 
-        <Reveal delay={0.08} className="lg:col-span-6 lg:col-start-7">
-          {active && (
-            <div className="surface p-6 sm:p-8" aria-live="polite">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-2 rounded-full bg-mint/12 px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.16em] text-mint">
-                  {STATUS_LABEL[active.status]}
-                </span>
-                <span className="font-mono text-[0.66rem] uppercase tracking-[0.18em] text-ash/75">
-                  {active.period ?? 'Period not stated'}
-                </span>
-              </div>
-              <h3 className="mt-4 font-display text-[clamp(1.7rem,2.8vw,2.4rem)] leading-tight text-chalk">
-                {active.title}
-              </h3>
-              <p className="mt-4 text-base leading-relaxed text-chalk/85">{active.detail}</p>
-              {active.tags.length > 0 && (
-                <ul className="mt-6 flex flex-wrap gap-1.5" role="list">
-                  {active.tags.map((tag) => (
-                    <li key={tag} className="chip">
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-        </Reveal>
-      </div>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-[clamp(1.45rem,2.4vw,2rem)] leading-[1.12] text-[var(--text)]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-3 max-w-[68ch] text-[0.95rem] leading-[1.7] text-[var(--text)]">
+                      {item.detail}
+                    </p>
+                    {item.tags.length > 0 && (
+                      <ul className="mt-5 flex flex-wrap gap-2" role="list">
+                        {item.tags.map((tag) => (
+                          <li key={tag} className="chip">
+                            {tag}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+          </li>
+        ))}
+      </ol>
     </SectionShell>
   );
 }

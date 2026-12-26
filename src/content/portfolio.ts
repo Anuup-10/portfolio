@@ -23,7 +23,7 @@ import type { PortfolioContent } from './types';
  * ───────────────────────────────────────────────────────────────────────────── */
 
 export const ILLUSTRATIVE_DISCLAIMER =
-  'Illustrative, sanitised scenario. Not a real customer incident. IP addresses use documentation ranges (RFC 5737) and domains use reserved names (RFC 2606). No confidential logs, customer data, internal infrastructure or private detection rules are reproduced.';
+  'Illustrative, sanitised scenario. Not a real customer incident and not a record of a live engagement — exercises are practised only against an isolated lab environment. IP addresses use documentation ranges (RFC 5737) and domains use reserved names (RFC 2606). No confidential logs, customer data, internal infrastructure or private detection rules are reproduced.';
 
 const CONTACT_ENDPOINT: string | null =
   (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined)?.trim() || null;
@@ -39,7 +39,7 @@ export const portfolio: PortfolioContent = {
     headlineAccent: 'signal & threat.',
     intro:
       "I'm Anup Bhandari, a cybersecurity enthusiast focused on security operations, threat detection, SIEM technologies, and network security.",
-    role: 'Cybersecurity Enthusiast · SOC · SIEM · Network Security',
+    role: 'Cybersecurity Enthusiast · SOC · SIEM · Incident Response',
     location: 'Nepal',
     status: {
       // Shown only after the owner confirms availability. Keep false until then.
@@ -52,9 +52,9 @@ export const portfolio: PortfolioContent = {
     label: 'Identity',
     heading: 'Behind the signal',
     paragraphs: [
-      "I'm Anup Bhandari, a cybersecurity enthusiast from Nepal, currently in my third year (sixth semester) of a Bachelor of Computer Science at Texas College of Management & IT, specializing in Cyber Security & Network Technology.",
-      'My focus sits in security operations: watching alerts arrive, separating noise from signal, following an event chain across logs, and writing down what happened in a way someone else can act on. Alongside that I spend time on network security, endpoint telemetry, threat intelligence and web application attacks.',
-      'I also build on the web — most recently a WordPress-based tourism platform, GuideMyAdventure — which gives me a practical feel for how web applications are put together and, as a result, how they break.',
+      "I'm Anup Bhandari, a cybersecurity enthusiast from Nepal, studying toward a Bachelor of Computer Science at Texas College of Management & IT, specializing in Cyber Security & Network Technology.",
+      'My focus sits in security operations: watching alerts arrive, separating noise from signal, following an event chain across logs, and writing down what happened in a way someone else can act on. Alongside that I spend time on network security, endpoint telemetry, threat intelligence, incident response and web application attacks.',
+      'I also build on the web — most recently an adventure-tourism platform, GuideMyAdventure — which gives me a practical feel for how web applications are put together and, as a result, how they break.',
     ],
     interests: [
       'Security Operations (SOC)',
@@ -69,10 +69,10 @@ export const portfolio: PortfolioContent = {
       'Security Monitoring',
     ],
     philosophy:
-      'An alert is a question, not an answer. The job is to trace it back to evidence, state plainly what is known and what is not, and leave behind something that makes the next analyst faster.',
+      'An alert is a question, not an answer. The job is to trace it back to evidence, state plainly what is known and what is not, and leave behind something that makes the next analyst faster. Detection only matters if it leads to a calm, documented response.',
     direction: [
       'Growing toward detection engineering and threat hunting on top of a solid SOC monitoring foundation.',
-      'Building practical, reproducible detection work — like the ARTEX final-year project — rather than collecting tool names.',
+      'Building practical, reproducible detection and response work — like the ARTEX project — rather than collecting tool names.',
       'Keeping investigations documented: what was observed, how it was interpreted, and what would catch it next time.',
     ],
   },
@@ -233,51 +233,51 @@ export const portfolio: PortfolioContent = {
       ],
     },
     {
-      id: 'webdev',
-      name: 'Web Development',
-      blurb: 'Building on the web — useful context when investigating attacks against it.',
+      id: 'ir',
+      name: 'Incident Response',
+      blurb: 'Turning a confirmed alert into a calm, documented response that limits the damage and leaves a record.',
       items: [
         {
-          id: 'wordpress',
-          name: 'WordPress',
+          id: 'ir-lifecycle',
+          name: 'Incident Response Lifecycle',
           exposure: 'hands-on',
-          summary: 'Content management system powering GuideMyAdventure.',
-          context: 'Built and maintained the GuideMyAdventure tourism platform.',
+          summary: 'The six-phase cycle — Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned — and how NIST SP 800-61 groups the same work.',
+          context: 'Exercised in the ARTEX lab and walked through end-to-end in the illustrative CASE 007 dossier.',
         },
         {
-          id: 'elementor',
-          name: 'Elementor',
+          id: 'ir-playbooks',
+          name: 'Playbooks & Runbooks',
           exposure: 'hands-on',
-          summary: 'Page builder used for layout and content on GuideMyAdventure.',
-          context: 'GuideMyAdventure front-end construction.',
+          summary: 'Written step-by-step procedures for the first actions of a response, so they stay consistent under pressure.',
+          context: 'Drafted containment checklists and triage runbooks for the ARTEX lab exercises and the sample dossiers.',
         },
         {
-          id: 'astra',
-          name: 'Astra Theme',
+          id: 'ir-triage',
+          name: 'Alert Triage & Escalation',
           exposure: 'hands-on',
-          summary: 'Lightweight WordPress theme used as the site base.',
-          context: 'GuideMyAdventure theme layer.',
+          summary: 'Deciding quickly whether an alert is noise, a true positive or an incident — and who needs to know.',
+          context: 'Alert review and escalation decisions practised in the SIEM monitoring cases (Cases 001–006).',
         },
         {
-          id: 'wp-travel-engine',
-          name: 'WP Travel Engine',
+          id: 'ir-containment',
+          name: 'Containment & Isolation',
           exposure: 'hands-on',
-          summary: 'WordPress plugin for tours, itineraries and bookings.',
-          context: 'GuideMyAdventure trip listings and booking flow.',
+          summary: 'Limiting the blast radius: isolating a host, blocking a destination and disabling a compromised account.',
+          context: 'Host isolation and firewall blocking exercised in the ARTEX lab.',
         },
         {
-          id: 'directorist',
-          name: 'Directorist',
-          exposure: 'hands-on',
-          summary: 'WordPress directory plugin for structured listings.',
-          context: 'GuideMyAdventure listing/community features.',
+          id: 'ir-evidence',
+          name: 'Evidence Handling & Documentation',
+          exposure: 'familiar',
+          summary: 'Capturing artefacts in a defensible order, keeping a chain of custody, and writing the timeline down as it happens.',
+          context: 'Studied through coursework and applied in lab notes; the illustrative samples follow the same habits.',
         },
         {
-          id: 'cpanel',
-          name: 'cPanel',
+          id: 'ir-lessons',
+          name: 'Post-Incident Review & Lessons Learned',
           exposure: 'hands-on',
-          summary: 'Hosting control panel for domains, databases and mail.',
-          context: 'GuideMyAdventure deployment and hosting management.',
+          summary: 'Turning every incident into a written review: root cause, what worked, what did not, and the change that follows.',
+          context: 'Post-incident review sections written for the lab exercises and the sample dossiers.',
         },
       ],
     },
@@ -991,13 +991,256 @@ ATT&CK hypothesis  : T1071.001 (Application Layer Protocol: Web), T1105 (Ingress
         },
       },
     },
+
+    /* ───────────────────────── CASE 007 ───────────────────────── */
+    {
+      id: 'case-007',
+      code: 'CASE 007',
+      title: 'Incident Response: Containing a Credential-Theft Incident',
+      subtitle: 'A credential-theft alert walked through the six-phase lifecycle',
+      discipline: 'Incident Response',
+      summary:
+        'An illustrative walkthrough of a credential-theft incident on a single workstation — from the first LSASS-access alert through containment, eradication, recovery and a written post-incident review.',
+      tags: ['Incident Response', 'Containment', 'LSASS', 'MITRE ATT&CK T1003.001', 'MITRE ATT&CK T1071.001', 'NIST SP 800-61'],
+      samples: [
+        {
+          caption: 'Illustrative containment checklist excerpt from the response playbook (sample — not a production playbook).',
+          language: 'text',
+          code: `[CONTAINMENT — CHECKLIST EXCERPT (illustrative)]
+1. Confirm the alert and assign an incident lead ......... done 09:14Z
+2. Isolate host FIN-WS-07 from the network (EDR containment) done 09:21Z
+3. Block 198.51.100.44 at the perimeter firewall .......... done 09:26Z
+4. Disable the compromised account, revoke sessions ....... done 09:31Z
+5. Capture volatile evidence before any remediation ....... pending
+6. Record every action with time, actor and reason ........ in progress`,
+        },
+        {
+          caption: 'Illustrative incident timeline exported by the case tracker (sample values).',
+          language: 'json',
+          code: `{
+  "incident_id": "IR-SAMPLE-007",
+  "host": "FIN-WS-07.corp.example",
+  "status": "contained",
+  "timeline": [
+    {"time": "2026-06-12T09:04:12Z", "phase": "Identification", "event": "Sysmon 10: powershell.exe accessed lsass.exe (T1003.001)"},
+    {"time": "2026-06-12T09:05:03Z", "phase": "Identification", "event": "Sysmon 11: archive staged in user Temp folder"},
+    {"time": "2026-06-12T09:06:40Z", "phase": "Identification", "event": "Sysmon 3: outbound TCP/443 to 198.51.100.44 (sync-node.example.net)"},
+    {"time": "2026-06-12T09:21:00Z", "phase": "Containment", "event": "Host isolated via EDR network containment"},
+    {"time": "2026-06-12T09:26:00Z", "phase": "Containment", "event": "Perimeter block for 198.51.100.44 (T1041)"},
+    {"time": "2026-06-12T10:40:00Z", "phase": "Eradication", "event": "Persistence removed; credentials reset; sessions revoked"}
+  ]
+}`,
+        },
+        {
+          caption: 'Illustrative containment steps — isolation and firewall block shapes (sample only, documentation addresses).',
+          language: 'text',
+          code: `# 1. Isolate the host through the EDR console (network containment)
+isolate-host --host FIN-WS-07.corp.example --reason "confirmed credential access"
+# 2. Block the confirmed external destination at the perimeter firewall
+firewall block outbound --dst 198.51.100.44 --proto tcp --port 443 --tag IR-SAMPLE-007
+# 3. Verify: no further sessions from the host, and the block rule is logged`,
+        },
+      ],
+      parts: {
+        overview: {
+          label: 'Case overview',
+          paragraphs: [
+            'A workstation alert reported a process reading LSASS memory, followed minutes later by an archive being written and an outbound HTTPS connection to an unfamiliar address. This dossier walks the same event from first alert to written review across the six Incident Response phases.',
+            'This is an illustrative walkthrough written to show the response process. It was exercised only against an isolated lab environment; no real customer incident is described, and every address, hostname and value below is a sample.',
+          ],
+        },
+        problem: {
+          label: 'Problem statement',
+          paragraphs: [
+            'Credential theft is quiet and fast: by the time an alert surfaces, the stolen material may already be staged and on its way out. The responder has to decide what to contain first, what to preserve before touching the host, and what “recovered” actually means — without destroying the evidence the later review depends on.',
+          ],
+        },
+        context: {
+          label: 'Investigation context',
+          paragraphs: [
+            'Fictional environment: a finance workstation FIN-WS-07 in 192.0.2.0/24, monitored through Sysmon, an EDR console and perimeter firewall logs feeding a SIEM. The suspected external destination is 198.51.100.44, resolving to sync-node.example.net.',
+            'Preparation is assumed to have happened before the alert: a written playbook, an up-to-date asset list and a tested isolation process were already in place. NIST SP 800-61 organises the same work into four groupings — Preparation; Detection & Analysis; Containment, Eradication & Recovery; Post-Incident Activity — while this walkthrough uses the six-phase SANS/PICERL wording.',
+          ],
+        },
+        methodology: {
+          label: 'Methodology',
+          paragraphs: [
+            'Each phase produced an output that the next phase used, and every action was written down with time, actor and reason:',
+          ],
+          bullets: [
+            'Preparation — playbooks, contacts and isolation paths ready before anything happens.',
+            'Identification — validate the alert, scope the host and build a timeline.',
+            'Containment — stop the spread while preserving volatile evidence.',
+            'Eradication — remove persistence, malicious artefacts and the access that enabled them.',
+            'Recovery — return the host to service from a known-clean state and watch it closely.',
+            'Lessons Learned — review, write it down, and change one thing that makes next time better.',
+          ],
+        },
+        technologies: {
+          label: 'Technologies',
+          paragraphs: [
+            'Sysmon (Event IDs 1, 3, 10 and 11), EDR network containment, perimeter firewall block rules, Windows account and session controls, SIEM timeline queries, and MITRE ATT&CK for labelling observed behaviour.',
+          ],
+        },
+        detectionLogic: {
+          label: 'Detection logic',
+          paragraphs: [
+            'The trigger is a behavioural sequence rather than a single rule: a non-security process requesting access to lsass.exe (T1003.001), a staging archive written shortly afterwards, and an outbound connection to an address absent from the host baseline (T1071.001).',
+            'During Identification each signal is checked against the host’s normal behaviour; the sequence as a whole is treated as the incident, and a hunt for the same destination across other hosts defines the scope.',
+          ],
+          bullets: [
+            'Sysmon Event ID 10: ProcessAccess on lsass.exe from an unexpected parent process (T1003.001).',
+            'Sysmon Event ID 11: archive written to a user temp folder within minutes of the access.',
+            'Sysmon Event ID 3 and firewall logs: outbound TCP/443 to 198.51.100.44, not present in baseline.',
+          ],
+        },
+        analysis: {
+          label: 'Analysis',
+          paragraphs: ['Reconstructed sample timeline from alert to recovery:'],
+          bullets: [
+            '09:04:12Z — Sysmon 10: powershell.exe opened a handle to lsass.exe with read rights (T1003.001).',
+            '09:05:03Z — Sysmon 11: an archive is written to the user temp folder.',
+            '09:06:40Z — Outbound TCP/443 to 198.51.100.44 (sync-node.example.net), not seen in baseline (T1071.001).',
+            '09:08Z — SIEM rule fires; the alert is assigned and a scope check finds no other host contacting the destination.',
+            '09:14Z — Identification confirmed; incident declared and the playbook opened.',
+            '09:21Z — Containment: host isolated via EDR; 09:26Z perimeter block applied; 09:31Z account disabled and sessions revoked.',
+            '10:05Z — Eradication: scheduled task and startup entry pointing to the staging script removed; credentials reset.',
+            '11:30Z — Recovery: host reimaged from the clean baseline, telemetry verified, user access restored under enhanced monitoring for 24 hours.',
+          ],
+        },
+        findings: {
+          label: 'Findings',
+          paragraphs: [
+            'Confirmation of credential theft with an attempted exfiltration. A script executed through PowerShell read LSASS memory, staged the output into an archive, and opened an encrypted outbound connection to an external address.',
+          ],
+          bullets: [
+            'T1003.001 — OS Credential Dumping: LSASS Memory.',
+            'T1059.001 — Command and Scripting Interpreter: PowerShell.',
+            'T1071.001 — Application Layer Protocol: Web Protocols.',
+            'T1041 — Exfiltration Over C2 Channel (attempted; the perimeter block was applied shortly after the first connection).',
+            'Scope: one workstation; the destination appeared on no other endpoint in the sample hunt.',
+          ],
+        },
+        resolution: {
+          label: 'Resolution & recommendations',
+          paragraphs: ['The response covered containment, eradication, recovery and recommendations in that order:'],
+          bullets: [
+            'Containment: isolated FIN-WS-07 through the EDR, blocked 198.51.100.44 at the perimeter, and disabled the compromised account.',
+            'Eradication: removed the scheduled task and startup entry, reset the account credentials and revoked active sessions.',
+            'Recovery: reimaged the workstation from the clean baseline, confirmed Sysmon and EDR telemetry were reporting, and kept it under enhanced monitoring for 24 hours.',
+            'Recommendations: restrict LSASS access for non-security processes, alert on archives created soon after credential-access events, and block the destination across all egress points.',
+          ],
+        },
+        lessons: {
+          label: 'Lessons learned',
+          paragraphs: [
+            'Post-Incident Review: the playbook worked, but the first ten minutes were slowed by an out-of-date contact list and an unclear evidence-capture order. The review was written the same day, while the timeline was fresh.',
+          ],
+          bullets: [
+            'What worked: the behavioural sequence gave high confidence quickly, and isolation was completed before the staged archive left the network.',
+            'What did not: the contact sheet was stale, and the evidence checklist was remembered rather than followed.',
+            'Changes made: refreshed the contact list, added an evidence-capture step to the containment playbook, and tuned the archive-after-LSASS-access detection.',
+            'Next time: run one tabletop exercise from the updated playbook before the next quarter.',
+          ],
+        },
+      },
+    },
   ],
+
+  response: {
+    label: 'Incident Response',
+    heading: 'From alert to lessons learned',
+    intro:
+      'Detection is only the beginning. Once an alert is confirmed, the work becomes a calm sequence of decisions: what is happening, how far it has spread, what to stop first, how to remove it, how to come back safely, and what to write down so the next response is faster. NIST SP 800-61 organises this work into Preparation, Detection & Analysis, Containment/Eradication/Recovery and Post-Incident Activity; the phases below use the widely used six-phase SANS/PICERL cycle, which splits the same work into more granular steps.',
+    note: 'The lifecycle shown here is the standard six-phase model, practised through the ARTEX lab exercises and the illustrative dossiers on this site. It is a way of explaining the process — not a claim of having responded to real customer incidents.',
+    phases: [
+      {
+        id: 'preparation',
+        name: 'Preparation',
+        summary:
+          'Everything that makes the first ten minutes of an incident calmer: knowing what you own, who to call and what to do first. Preparation happens before any alert and is what the other phases lean on.',
+        actions: [
+          'Keep a written playbook for the incident types I am most likely to see, starting with credential theft and phishing.',
+          'Maintain an asset inventory and contact list so isolation and escalation do not depend on memory.',
+          'Test the isolation and blocking process in the lab before trusting it in a live response.',
+        ],
+        output: 'Playbooks, asset inventory and contact list',
+      },
+      {
+        id: 'identification',
+        name: 'Identification',
+        summary:
+          'Deciding whether an alert is real, what happened and how far it reaches. The goal is a clear, evidence-backed picture of the incident boundary before acting on the host.',
+        actions: [
+          'Validate the alert against the raw telemetry and map the process tree and network activity.',
+          'Build a timeline in time order and separate what is observed from what is inferred.',
+          'Hunt the same indicators across other hosts to scope the incident before declaring it contained.',
+        ],
+        output: 'Validated alert, scope and incident timeline',
+      },
+      {
+        id: 'containment',
+        name: 'Containment',
+        summary:
+          'Stopping the spread while the evidence is still intact. Short-term containment isolates the affected host or account; longer-term containment keeps the business running while the root cause is addressed.',
+        actions: [
+          'Isolate the affected host through the EDR console once the alert is confirmed.',
+          'Block the external destination at the perimeter firewall and disable the compromised account.',
+          'Capture volatile evidence before making changes, and log every action with time, actor and reason.',
+        ],
+        output: 'Contained host and destination, preserved evidence, action log',
+      },
+      {
+        id: 'eradication',
+        name: 'Eradication',
+        summary:
+          'Removing the attacker’s foothold and the weakness that allowed it. This covers persistence, dropped files, stolen credentials and the initial vector.',
+        actions: [
+          'Remove persistence entries such as scheduled tasks, startup items and malicious services.',
+          'Reset compromised credentials, revoke sessions and rotate any related secrets.',
+          'Close the original gap — patching, configuration change or access restriction — so the entry point is gone.',
+        ],
+        output: 'Clean host artefacts, reset credentials and a closed entry point',
+      },
+      {
+        id: 'recovery',
+        name: 'Recovery',
+        summary:
+          'Returning to normal service from a known-clean state, in a controlled way. Recovery includes watching closely afterwards to confirm the threat has not come back.',
+        actions: [
+          'Rebuild or restore the host from a clean baseline rather than trusting a cleaned system.',
+          'Confirm monitoring and logging are reporting before returning the host to the user.',
+          'Keep enhanced monitoring on the host for a defined period and verify normal behaviour.',
+        ],
+        output: 'Restored service, verified telemetry and a monitoring window',
+      },
+      {
+        id: 'lessons-learned',
+        name: 'Lessons Learned',
+        summary:
+          'Turning the incident into something that improves the next response. A written review while the timeline is still fresh is worth more than a vague recollection a month later.',
+        actions: [
+          'Hold a short review with everyone involved and write down what worked and what slowed us down.',
+          'Update the playbook, detection rules or asset records with the specific gap that was found.',
+          'Run a small tabletop exercise from the updated playbook to confirm the change holds.',
+        ],
+        output: 'Post-incident review with a tracked list of improvements',
+      },
+    ],
+    principles: [
+      'Contain the blast radius before chasing attribution.',
+      'Preserve evidence before you touch the host.',
+      'Write down what you know, what you infer and how confident you are.',
+      'Recover from a known-clean state, not a convenient one.',
+      'Every incident ends with a written lesson.',
+    ],
+  },
 
   projects: [
     {
       id: 'artex-defence',
       title: 'ARTEX Defence',
-      kicker: 'Final-year project · detection & response',
+      kicker: 'Detection & response lab · project',
       description:
         'Behavioural detection of agentic offensive frameworks (ARTEX-class) in a virtualised lab. A standard-library-only Python detection engine that fuses a signature layer with a behavioural layer to flag tool-driven attacks.',
       objective:
@@ -1011,7 +1254,7 @@ ATT&CK hypothesis  : T1071.001 (Application Layer Protocol: Web), T1105 (Ingress
         'Outputs alerts, incidents, timeline, IOCs, manifest and Sigma rules.',
       ],
       kind: 'fyp',
-      status: 'Final-year project · in progress',
+      status: 'In progress',
       repoUrl: 'https://github.com/Anuup-10/artex-defence',
       demoUrl: null,
       art: 'network',
@@ -1030,7 +1273,7 @@ ATT&CK hypothesis  : T1071.001 (Application Layer Protocol: Web), T1105 (Ingress
     {
       id: 'artex-target',
       title: 'ARTEX Target',
-      kicker: 'Final-year project · companion lab website',
+      kicker: 'Companion lab website · project',
       description:
         'A self-defending lab website: a deliberately vulnerable target with an original detection engine, deception layer and containment controls — all loopback-only and standard-library Python.',
       objective:
@@ -1044,7 +1287,7 @@ ATT&CK hypothesis  : T1071.001 (Application Layer Protocol: Web), T1105 (Ingress
         'Containment modes (honeypot by default) plus an undefended control site for comparison.',
       ],
       kind: 'fyp',
-      status: 'Final-year project · in progress',
+      status: 'In progress',
       repoUrl: 'https://github.com/Anuup-10/artex-target',
       demoUrl: null,
       art: 'shield',
@@ -1067,7 +1310,7 @@ ATT&CK hypothesis  : T1071.001 (Application Layer Protocol: Web), T1105 (Ingress
       description:
         'Practical security-operations work: monitoring alerts, investigating events, correlating activity across log sources and developing/refining detection queries.',
       objective:
-        'Turn raw SIEM alerts into documented investigations with clear evidence, verdicts and tuning notes — the workflow shown in Cases 001–006.',
+        'Turn raw SIEM alerts into documented investigations with clear evidence, verdicts and tuning notes — the workflow shown in Cases 001–007.',
       stack: ['Wazuh', 'FortiSIEM', 'LogRhythm', 'Windows Event Logs', 'MITRE ATT&CK'],
       highlights: [
         'Alert monitoring, investigation and event correlation.',
@@ -1084,7 +1327,7 @@ ATT&CK hypothesis  : T1071.001 (Application Layer Protocol: Web), T1105 (Ingress
         {
           caption: 'What is included in this site (all illustrative samples).',
           lines: [
-            '6 investigation dossiers with 10 sections each',
+            '7 dossiers with 10 sections each',
             'sanitised detection logic and sample timelines',
             'no private rules, no customer data, no internal hostnames',
           ],
@@ -1096,14 +1339,14 @@ ATT&CK hypothesis  : T1071.001 (Application Layer Protocol: Web), T1105 (Ingress
       title: 'GuideMyAdventure',
       kicker: 'Web development · adventure tourism platform',
       description:
-        'A WordPress-based adventure tourism platform for Nepal — trip listings, itineraries, bookings and directory features built with a no-code page builder stack and managed hosting.',
+        'An adventure-tourism web platform for Nepal — trip listings, itineraries, bookings and directory features, built on a managed page-builder setup.',
       objective:
         'Give local trekking and adventure operators a manageable, attractive platform to present trips and take enquiries online.',
-      stack: ['WordPress', 'Elementor', 'Astra Theme', 'WP Travel Engine', 'Directorist', 'cPanel'],
+      stack: ['Web Platform', 'Page Builder', 'Booking Workflow', 'Directory Listings', 'Managed Hosting'],
       highlights: [
-        'Trip/activity listings and booking-related flows via WP Travel Engine.',
-        'Directory and listing features via Directorist.',
-        'Elementor layouts on the Astra theme, deployed and managed through cPanel.',
+        'Trip and activity listings with itinerary and booking enquiry flows.',
+        'Directory and listing features for tours and local operators.',
+        'Layouts built with a no-code page builder and deployed on managed hosting.',
       ],
       kind: 'web',
       status: 'Web development project',
@@ -1146,10 +1389,10 @@ ATT&CK hypothesis  : T1071.001 (Application Layer Protocol: Web), T1105 (Ingress
     {
       id: 'j-web',
       title: 'Built GuideMyAdventure',
-      detail: 'A WordPress adventure-tourism platform for Nepal — listings, trips and directory features. Web development work that also informs how I reason about web attacks.',
+      detail: 'An adventure-tourism web platform for Nepal — trip listings, itineraries, bookings and directory features. Web development work that also informs how I reason about web attacks.',
       period: null,
       status: 'earlier',
-      tags: ['Web Development', 'WordPress'],
+      tags: ['Web Development', 'Tourism Platform'],
     },
     {
       id: 'j-soc',
@@ -1157,23 +1400,15 @@ ATT&CK hypothesis  : T1071.001 (Application Layer Protocol: Web), T1105 (Ingress
       detail: 'Ongoing hands-on work in SIEM monitoring, alert investigation, event correlation, detection query development and incident documentation across Wazuh, FortiSIEM and LogRhythm exposure.',
       period: 'Ongoing',
       status: 'ongoing',
-      tags: ['SOC', 'SIEM', 'Detection'],
+      tags: ['SOC', 'SIEM', 'Detection', 'Incident Response'],
     },
     {
       id: 'j-artex',
-      title: 'Final-year project — ARTEX detection & response lab',
-      detail: 'Designing a self-defending lab website (ARTEX Target) and a behavioural detection engine (ARTEX Defence) for agentic offensive frameworks.',
-      period: 'Final year · in progress',
+      title: 'ARTEX detection & response lab',
+      detail: 'Designing a self-defending lab website (ARTEX Target) and a behavioural detection engine (ARTEX Defence) for agentic offensive frameworks, including containment and alerting.',
+      period: 'In progress',
       status: 'in-progress',
-      tags: ['Final Year Project', 'Detection Engineering'],
-    },
-    {
-      id: 'j-now',
-      title: 'Third Year · Sixth Semester',
-      detail: 'Currently in the sixth semester of the BCS programme, specializing in Cyber Security & Network Technology.',
-      period: 'Present',
-      status: 'ongoing',
-      tags: ['Education'],
+      tags: ['Detection Engineering', 'Incident Response'],
     },
   ],
 
@@ -1181,7 +1416,6 @@ ATT&CK hypothesis  : T1071.001 (Application Layer Protocol: Web), T1105 (Ingress
     institution: 'Texas College of Management & IT',
     degree: 'Bachelor of Computer Science',
     specialization: 'Cyber Security & Network Technology',
-    standing: 'Third Year · Sixth Semester',
     location: 'Nepal',
     note: 'Beyond coursework, most of my security learning comes from hands-on monitoring practice and lab projects.',
     focusAreas: [

@@ -1,22 +1,33 @@
-# Design system
+# Design system — SIGNAL LEDGER
+
+The revamped visual language is **SIGNAL LEDGER**, *"a field notebook from the incident room."* It replaces the earlier dark navy + mint "Nerve Center" palette with a two-material system: an **ink Signal Chamber** that opens and closes the page, and **warm paper ledger sheets** that carry the reading sections in between, annotated with vermilion stamps and a single vermilion oscilloscope trace. Full rationale, tokens and component contracts are in [`redesign/art-direction.md`](./redesign/art-direction.md); this file is the working summary.
 
 ## Palette
 
-Defined as Tailwind CSS 4 theme tokens in `src/index.css`; used by name (`bg-obsidian`, `text-mint`, `border-[var(--hairline)]`, …) so a change here moves the whole site.
+Defined as CSS custom properties and Tailwind 4 `@theme` tokens in `src/index.css`. One light colour scheme (`color-scheme: light`), theme colour `#14110E`.
 
 | Token | Hex | Role |
 |-------|-----|------|
-| `--color-obsidian` | `#080B10` | Page background. Near-black with a blue cast, never pure `#000` |
-| `--color-navy` | `#101722` | Secondary background bands (alternating sections, footer) |
-| `--color-panel` | `#17212D` | Raised surfaces: dossier sheets, palette, cards |
-| `--color-mint` | `#43E6B1` | Primary accent — links, active states, focus ring, key data points |
-| `--color-ice` | `#54C8E8` | Secondary accent — sparingly, for the second data series / hover nuance |
-| `--color-chalk` | `#F1F5F9` | Primary text |
-| `--color-ash` | `#9AA8B8` | Secondary text, captions, labels |
-| `--hairline` | `rgb(241 245 249 / 0.09)` | Borders and dividers |
-| `--hairline-strong` | `rgb(241 245 249 / 0.16)` | Hover / emphasis borders |
+| `--paper` | `#F4EFE3` | Ledger sheet background |
+| `--paper-deep` | `#E9E2D2` | Secondary paper tone (nested blocks, alternating sections) |
+| `--paper-line` / `--paper-line-strong` | `#D3C9B4` / `#B5A88E` | Rules and dividers on paper |
+| `--ink` | `#14110E` | Signal Chamber / Vault background, "ink" bands |
+| `--ink-raised` | `#1E1A15` | Raised ink surfaces (fiche, dossier on ink) |
+| `--ink-line` | `#332B22` | Rules and grid strokes on ink |
+| `--text` | `#1A1713` | Primary text on paper |
+| `--text-soft` | `#4B443B` | Secondary text on paper |
+| `--text-faint` | `#665D4F` | Captions, metadata on paper |
+| `--text-invert` | `#F4EFE3` | Primary text on ink |
+| `--text-invert-soft` | `#BDB2A0` | Secondary text on ink |
+| `--vermilion` | `#D0401F` | Graphic accent on paper (trace, stamps, rules) — not body text |
+| `--vermilion-text` | `#B3311A` | Accessible vermilion text on paper |
+| `--vermilion-bright` | `#FF5A36` | Vermilion on ink (trace, live indicator) |
+| `--teal` / `--teal-bright` | `#146B52` / `#3DDC97` | Positive / resolved / "signal acquired" state |
+| `--amber` / `--amber-bright` | `#7A5200` / `#F2B33D` | Caution / in-progress state |
 
-Rules of use: mint and ice are **selective** — used for one focal element per view (active node, metric, current timeline marker), not as fills across large areas. No gradient washes or glows; at most a soft radial vignette behind the hero canvas. Text/background contrast was computed from the token values and clears WCAG AA comfortably: `chalk` on `obsidian` 18.0:1; `ash` on `obsidian` 8.1:1; `mint` on `obsidian` 12.4:1; `ice` on `obsidian` 10.1:1. Even on the lightest surface (`panel`) the lowest pairing, `ash`, is 6.7:1.
+Transitional aliases (`.text-mint`, `.text-chalk`, `.text-ash`) remain mapped onto the new palette so any straggler class still resolves.
+
+Rules of use: vermilion is the one signal colour and appears as line work, stamps and small markers — never as a large fill on paper. Teal and amber are reserved for state (labels, indicators). No glows, no gradient washes, no glassmorphism.
 
 ## Typography
 
@@ -24,35 +35,35 @@ All three families are self-hosted via `@fontsource-variable` packages — no Go
 
 | Role | Family | Usage |
 |------|--------|-------|
-| Display | **Fraunces Variable** (serif, weight 400, full italic imported) | Oversized section headings, case titles, pull quotes. Regular weight, tight tracking, large size |
-| Body | **Manrope Variable** | Paragraphs, UI labels, buttons. Never below 0.875rem for body copy |
-| Mono | **JetBrains Mono** 400/500 | Metadata readouts, section numbers, tags, code snippets, keyboard hints |
+| Display | **Fraunces Variable** (serif, full italic imported) | Sheet titles, case titles, pull quotes, the `ANUP.EXE` nameplate, oversized section index numerals |
+| Body | **Manrope Variable** | Paragraphs, UI labels, buttons |
+| Mono | **JetBrains Mono** 400/500 | Kickers, section indices, readouts, stamps, trace captions, keyboard hints |
 
-Scale is fluid (`clamp()`): hero headline runs from roughly 2.6rem on mobile to 7rem+ on wide screens. Uppercase mono eyebrow labels with wide letter-spacing (`tracking-[0.2em]`) mark every section. Mono is used for *facts that read like data*; serif for *statements*; sans for *explanation*.
+Steps are fluid (`clamp()`): `--step--2` 0.72rem, `--step--1` 0.82rem, `--step-0` 1rem/1.65, `--step-1` → 1.28rem, `--step-2` → 2.2rem, `--step-3` → 3.4rem, `--step-4` → 6.2rem, `--step-index` (the oversized two-digit section numeral) → 9.5rem. Mono is for *facts that read like data*; serif for *statements*; sans for *explanation*.
 
-## Layout and grid
+## Layout, tones and components
 
-- 12-column architectural grid feel expressed through CSS grid in each section, with a max content width around 72rem and generous side padding.
-- **Asymmetry on purpose:** headings sit in a narrow left column while content occupies an offset right column; alternate sections flip the weight; the dossiers overlay as a right-hand sheet with a dimmed backdrop.
-- **Negative space:** each section has a large vertical rhythm (roughly 6–9rem between blocks on desktop), with a numbered eyebrow and rule line to anchor it.
-- **Controlled borders:** 1px hairlines only, no heavy outlines, no drop shadows on dark — elevation is indicated by background step (`obsidian → navy → panel`).
-- Section numbers are computed from the visible section list (`src/lib/sections.ts`), so hiding Certifications renumbers the sections without gaps.
+- **Shell:** `--shell: 1280px`, `--gutter: clamp(20px, 4vw, 56px)`, `.ledger` grid with an 84px margin rail, sticky strip `--strip-h` 56/52px, `--section-pad clamp(72px, 10vw, 136px)`.
+- **Section rhythm:** every section is a `.sheet` with a tone modifier — `sheet--paper`, `sheet--deep`, `sheet--ink`. Current order: identity paper → intelligence deep → investigations paper → response ink → projects paper → journey deep → education paper → contact deep. Hero and footer are ink.
+- **Sheet anatomy:** `.sheet-head` (`.sheet-kicker`, `.sheet-index`, `.sheet-title`, `.sheet-lead`, `.sheet-readout`) above a `.rule-ink` hairline and `.sheet-body`. Section numbers are computed from the visible section list (`src/lib/sections.ts`), so hiding Certifications renumbers later sections without gaps.
+- **Signature components:** `.chamber` + `.trace-plate` (oscilloscope plate with `tick-*` marks, `.trace-line`, `.trace-station[aria-current="true"]`, `.trace-spike`, `.trace-caption`, `.trace-live`); `.fiche` / `.fiche--deep` / `.fiche--ink` (ledger card with hairline + corner grid); `.slip` (exposure slip), `.stamp` (vermilion / teal / amber / ink status stamp), `.redact`, `.chip`, `.btn--signal` / `.btn--ghost` (+ `-invert` variants), `.link`, `.field`, `.dossier*` (full-screen case sheet), `.response-rail` / `.response-step` / `.response-principles`.
+- **Cascade note:** Tailwind utilities live in `@layer utilities`, so the unlayered component classes (`.fiche`, `.response-rail > li`, `.response-principles`) win over utility classes on the *same* element. Put Tailwind layout utilities (grid/flex/padding) on an inner wrapper inside `.fiche`, not on `.fiche` itself.
+- **Borders and elevation:** 1px rules only; elevation is a tone step (`paper → paper-deep`, `ink → ink-raised`). No drop shadows on ink, no heavy outlines.
 
 ## Motion
 
-- Framer Motion is used for reveal-on-scroll (`Reveal`), section transitions, the dossier sheet opening and the palette.
-- Easing: one shared `--ease-out-expo` curve. Durations are short (150–400 ms) for UI, longer only for the hero canvas intro.
-- **Reduced motion** is a first-class path: `useReducedMotion()` (and the matching media query) disables scroll reveals and the canvas animation loop; the hero paints a single static frame; the palette and overlays switch to instant opacity changes.
-- No autoplaying loops, no parallax on text, no content that is hidden until an animation plays.
+- Framer Motion only. Shared `Reveal` wrapper: 12px rise, 420ms ease-out, once, viewport-triggered.
+- Easing is short and calm; the nerve trace has a single idle drift and a `ledger-blink` indicator for the live caption. No autoplaying video, no parallax on text, no content hidden until an animation plays.
+- **Reduced motion** is first-class: every animated component checks `useReducedMotion()`; the trace renders its full static path; `Reveal` becomes a no-op; the single `!important` block in `src/index.css` neutralises transitions/animations under `prefers-reduced-motion: reduce`.
 
 ## Accessibility
 
-- Semantic landmarks (`header`, `main`, `nav`, `footer`, `section` with `aria-labelledby`), one `h1`, ordered heading levels.
-- Skip link to main content; visible `:focus-visible` ring (2px mint, 3px offset); logical tab order; Escape closes overlays; focus is trapped in the palette/dossier and returned to the trigger on close; body scroll locked while overlays are open.
-- Decorative canvas/art is `aria-hidden`; network node targets exist again as real buttons/links outside the canvas.
-- Colour is never the only signal (exposure labels are text, not just colour).
-- Alt text on any images; icons paired with text or `aria-label`.
+- Semantic landmarks (`header`, `main`, `nav`, `footer`, `section` with `aria-labelledby`), one `h1`, ordered heading levels, skip link to `#main`.
+- Visible `:focus-visible` ring (vermilion on paper, bright vermilion on ink, 3px offset); logical tab order; Escape closes overlays; focus moves into and returns from dialogs; body scroll locked while overlays are open.
+- The oscilloscope trace is `aria-hidden`; its seven stations are real `<button type="button">` elements with `aria-label` "Go to …" and exactly one `aria-current="true"`.
+- Colour is never the only signal (exposure labels and stamps carry text).
+- Contrast: text tokens were chosen per surface (e.g. `--text` on `--paper` ≈ 15:1, `--text-soft` on `--paper` ≈ 8:1, `--text-invert` on `--ink` ≈ 15:1, `--text-invert-soft` on `--ink` ≈ 7.5:1; `--vermilion-text` on paper ≈ 5.4:1, `--vermilion` reserved for graphics). See the QA report for the measured table.
 
 ## Iconography
 
-Lucide icons only, stroke width kept uniform; used at small sizes as functional markers (external link, arrow, close, copy), not as decoration.
+Lucide icons only, uniform stroke; small functional markers (external link, arrow, close, copy), never decoration.

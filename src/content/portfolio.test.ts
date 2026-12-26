@@ -80,8 +80,8 @@ describe('portfolio content integrity', () => {
     }
   });
 
-  it('has six uniquely coded investigation dossiers, each with all ten parts filled in', () => {
-    expect(portfolio.cases).toHaveLength(6);
+  it('has seven uniquely coded investigation dossiers, each with all ten parts filled in', () => {
+    expect(portfolio.cases).toHaveLength(7);
     expect(portfolio.cases.map((c) => c.code)).toEqual([
       'CASE 001',
       'CASE 002',
@@ -89,6 +89,7 @@ describe('portfolio content integrity', () => {
       'CASE 004',
       'CASE 005',
       'CASE 006',
+      'CASE 007',
     ]);
     const ids = portfolio.cases.map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -132,6 +133,60 @@ describe('portfolio content integrity', () => {
   it('avoids inflated claims such as expert status or skill percentages', () => {
     expect(ALL_TEXT).not.toMatch(/\bexpert\b/i);
     expect(ALL_TEXT).not.toMatch(/\b\d{1,3}\s?%\s*(proficiency|skill|expertise|mastery)/i);
+  });
+
+  it('drops semester, year-standing and WordPress-stack references everywhere', () => {
+    expect(ALL_TEXT).not.toMatch(/semester|third year|final year|first year/i);
+    expect(ALL_TEXT).not.toMatch(/wordpress|\bwp\b|elementor|astra|directorist|cpanel/i);
+    expect('standing' in portfolio.education).toBe(false);
+  });
+
+  it('exposes Incident Response as a capability cluster in place of webdev', () => {
+    const clusterIds = portfolio.capabilities.map((c) => c.id);
+    expect(clusterIds).toContain('ir');
+    expect(clusterIds).not.toContain('webdev');
+    const ir = portfolio.capabilities.find((c) => c.id === 'ir');
+    expect(ir?.name).toBe('Incident Response');
+    expect(ir?.items.length).toBeGreaterThanOrEqual(5);
+    const ids = ir?.items.map((i) => i.id) ?? [];
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('publishes the six incident-response phases in lifecycle order with unique ids', () => {
+    const { phases } = portfolio.response;
+    expect(phases).toHaveLength(6);
+    expect(phases.map((p) => p.id)).toEqual([
+      'preparation',
+      'identification',
+      'containment',
+      'eradication',
+      'recovery',
+      'lessons-learned',
+    ]);
+    expect(new Set(phases.map((p) => p.id)).size).toBe(6);
+    expect(phases.map((p) => p.name)).toEqual([
+      'Preparation',
+      'Identification',
+      'Containment',
+      'Eradication',
+      'Recovery',
+      'Lessons Learned',
+    ]);
+    for (const phase of phases) {
+      expect(phase.summary.trim().length).toBeGreaterThan(20);
+      expect(phase.actions.length).toBeGreaterThanOrEqual(2);
+      expect(phase.output.trim().length).toBeGreaterThan(0);
+    }
+    expect(portfolio.response.principles.length).toBeGreaterThanOrEqual(3);
+    expect(portfolio.response.principles.length).toBeLessThanOrEqual(5);
+  });
+
+  it('documents CASE 007 as an incident-response dossier', () => {
+    const study = portfolio.cases.find((c) => c.id === 'case-007');
+    expect(study).toBeDefined();
+    expect(study?.code).toBe('CASE 007');
+    expect(study?.discipline).toBe('Incident Response');
+    expect(study?.samples.length).toBeGreaterThanOrEqual(2);
   });
 
   it('keeps project, journey and identity ids unique', () => {

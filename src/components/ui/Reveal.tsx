@@ -9,7 +9,11 @@ interface RevealProps {
   as?: 'div' | 'li' | 'article';
 }
 
-/** Fades content up once it enters the viewport. Static when reduced motion is requested. */
+/**
+ * Rises content 12px into place once it enters the viewport.
+ * Short, settled motion (SIGNAL LEDGER: clarity first, no spectacle);
+ * renders statically when the user requests reduced motion.
+ */
 export function Reveal({ children, delay = 0, className, as = 'div' }: RevealProps) {
   const reduced = useReducedMotion();
   const MotionTag = motion[as];
@@ -22,10 +26,10 @@ export function Reveal({ children, delay = 0, className, as = 'div' }: RevealPro
   return (
     <MotionTag
       className={className}
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-12% 0px' }}
-      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
+      viewport={{ once: true, margin: '-80px' }}
+      transition={{ duration: 0.42, delay, ease: 'easeOut' }}
     >
       {children}
     </MotionTag>

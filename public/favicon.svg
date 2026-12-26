@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ANUP.EXE">
-  <rect width="64" height="64" rx="14" fill="#080B10"/>
-  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#17212D" stroke-width="1.5"/>
-  <g stroke="#43E6B1" stroke-opacity="0.55" stroke-width="1.6">
-    <path d="M32 14 L15 44"/>
-    <path d="M32 14 L49 44"/>
-    <path d="M15 44 L49 44"/>
-    <path d="M32 14 L32 30"/>
-    <path d="M32 30 L15 44"/>
-    <path d="M32 30 L49 44"/>
+  <rect width="64" height="64" fill="#14110E"/>
+  <g fill="none" stroke="#332B22" stroke-width="1">
+    <path d="M0 21.5 H64"/>
+    <path d="M0 42.5 H64"/>
+    <path d="M21.5 0 V64"/>
+    <path d="M42.5 0 V64"/>
   </g>
-  <g fill="#43E6B1">
-    <circle cx="32" cy="14" r="4.2"/>
-    <circle cx="32" cy="30" r="3"/><circle cx="15" cy="44" r="3.6"/><circle cx="49" cy="44" r="3.6"/>
+  <path d="M4 48 H24.5 L27 43 L29.5 54 L32.5 30 L35 52 L37.5 42 L40 48 H60" fill="none" stroke="#FF5A36" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="square"/>
+  <g fill="none" stroke="#F4EFE3">
+    <path d="M28 13.6 H36.6" stroke-width="2.2"/>
+    <path d="M32 13.5 L18.7 50" stroke-width="4.2"/>
+    <path d="M32 13.5 L45.3 50" stroke-width="2.6"/>
+    <path d="M23.6 39.2 H40.4" stroke-width="2.2"/>
+    <path d="M13 50.7 H24.5" stroke-width="2.6"/>
+    <path d="M39.5 50.7 H51" stroke-width="2.6"/>
   </g>
-  <circle cx="32" cy="14" r="8.5" fill="none" stroke="#43E6B1" stroke-opacity="0.35" stroke-width="1.4"/>
-  <circle cx="54" cy="10" r="2" fill="#54C8E8"/>
 </svg>

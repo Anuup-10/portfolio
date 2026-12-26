@@ -1,31 +1,28 @@
-# Creative concepts (Phase 2)
+# Creative concepts
 
-Three directions were sketched before any code was written, scored against the brief (identity fit, originality, usability, accessibility, buildability with the required stack, and honesty with the owner's real material), and one was selected.
+The first design ("Nerve Center": dark navy room, mint glow, canvas node-link hero, every section a card) shipped, then was rejected by the owner as too close to the generic dark-cyber-portfolio template. This file records the original exploration and the revamp decision.
 
-## Concept A — "Nerve Center" (selected)
+## Original round (superseded)
 
-**Idea.** A dark, precise operations room rendered as an editorial magazine. An interactive node-link sculpture sits in the hero as a living *digital nervous system*: nodes stand for Identity, Intelligence, Investigations, Projects, Journey and Contact, and the eye travels the connections between them. Scrolling expands the network into the page; each section is a *terminal* on that network, not a card in a grid. Metadata is set in monospace like telemetry; headlines are oversized serif for contrast.
+**Concept A — "Nerve Center" (shipped, later replaced).** A dark operations room with an interactive node-link canvas, mint on near-black, oversized serif headings, a jump menu and hidden extras. It worked, but it is the look most developer portfolios share: dark background, neon accent, glow, card grid.
 
-**Why it fits the owner.** SOC and threat-detection work is literally about finding the signal among noise in a graph of events. The metaphor maps to the discipline, matches the tagline, and gives the spec's "cinematic scroll transition" and node-navigation a natural form. It also lets the six investigation dossiers read as classified-but-declassified case files, which is the tone the material wants.
+Concepts **B — "Field Notebook"** (cream paper, ink serif, red pencil annotations) and **C — "Signal Monitor"** (literal SOC console) were sketched but not chosen at the time. B is the seed of the revamp.
 
-**Risks and how they were handled.** Canvas WebGL/"3D" can be cliché, heavy and hostile to keyboard users. Mitigation: custom 2D canvas with a hand-written pseudo-3D projection (no Three.js), generous respect for `prefers-reduced-motion`, paused rendering offscreen, a static path on small screens, and full parallel navigation through header, jump menu and footer so the sculpture is never load-bearing. The "Matrix green terminal" cliché is avoided by using mint sparingly on near-black with warm white serif display type.
+## Revamp round — concept chosen: SIGNAL LEDGER
 
-## Concept B — "Field Notebook" (not selected)
+**Idea.** *"A field notebook from the incident room."* The page opens in an **ink Signal Chamber** (dark, warm, like the inside of a rack at night) where the hero is a single **vermilion oscilloscope "Nerve Trace"** running through seven stations. As you scroll, the lights come on: every reading section sits on a **warm paper ledger sheet** with a huge serif index numeral, mono kickers, hairline rules, stamps and exposure "slips". The Incident Response section drops back into **ink** as the incident room itself, then the page closes in the ink Vault footer.
 
-**Idea.** A light-paper investigative journal: cream background, ink-black serif, red pencil annotations, evidence tags and thread lines linking timeline items to dossiers.
+**Why it fits.** It is genuinely uncommon: light, editorial paper for the reading matter (where most dark portfolios are hard to read) paired with a dark signal chamber; the trace is a line, not a glowing network of dots; the UI vocabulary (ledger, sheet, fiche, slip, stamp, redaction) reads as an investigator's notebook rather than a SaaS dashboard. It keeps the tagline literal — *the space between signal (vermilion trace) and threat (the ink void)*.
 
-**Strengths.** Very distinctive against typical dark developer portfolios; excellent reading comfort for long case studies; low motion footprint.
+**Owner brief it answers.**
+- Removes the WordPress/stack aspect and all semester/year-standing details.
+- Adds **Incident Response** as a first-class pillar: a capability cluster, the six-phase lifecycle section, CASE 007 and role/identity framing.
+- Fully new design language, not a reskin: new tokens, new fonts' roles, new section tones, new components, new hero interaction, regenerated brand assets.
 
-**Why not.** The brief specifies an Obsidian/Midnight Navy/Electric Mint palette and a 3D hero sculpture, and the owner's identity ("cybersecurity enthusiast", SOC) reads more naturally at night; a paper notebook would also make the hero network feel bolted on. Kept as an influence: dossier layouts borrow the editorial, footnoted feel of a case file.
+**Risks handled.** Dark-to-light transitions can feel disjointed → the ink/paper alternation is deliberate and driven by section *kind* (reading = paper, incident room = ink, signals = ink), with a shared hairline, mono kicker and stamp vocabulary tying it together. Oscilloscope trace as decoration → every station is a real button; the SVG is `aria-hidden`; reduced motion renders the still trace. Paper texture must stay CSS-only → no image textures, just flat warm tones and 1px rules.
 
-## Concept C — "Signal Monitor" (not selected)
-
-**Idea.** A literal SOC console: left rail with event stream, severity chips, sparkline panels and a command palette as the primary surface.
-
-**Strengths.** Strongly on-brand for a SOC analyst; the command palette becomes the core interaction; very easy to communicate.
-
-**Why not.** It collapses into the generic "dark dashboard SaaS" template the brief warns against, risks looking like a product UI rather than a person, and pushes the actual story (investigations, education, projects) behind chrome. Kept as an influence on the interaction layer: the jump menu (`Ctrl/⌘ + K`), the monospace metadata readout and the hidden diagnostics panel are echoes of this concept.
+**Alternatives kept as influences.** Concept C's command palette (`Ctrl/⌘ + K`, `/ir`, `/response`) and hidden Technical readout survive; the dossier overlay stays a focused case sheet, restyled as a ledger document.
 
 ## Decision
 
-**Concept A — "Nerve Center"**, with the editorial layout discipline of B and the command-driven interaction layer of C. The named sections, signatures (neural navigation, capability ecosystem, dossiers, timeline, command palette, hidden extras) and the "asymmetrical, generous negative space, controlled borders" art direction all follow from that choice.
+**SIGNAL LEDGER**, executed with subagents split by concern (design system, shell & hero, person sections, work & response, overlays, QA, docs). Full art direction, tokens and component contracts: [`redesign/art-direction.md`](./redesign/art-direction.md).

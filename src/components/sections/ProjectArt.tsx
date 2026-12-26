@@ -12,7 +12,7 @@ export function ProjectArt({ kind, className }: ProjectArtProps) {
       role="img"
       aria-hidden="true"
       focusable="false"
-      className={className ?? 'h-auto w-full text-mint'}
+      className={className ?? 'h-auto w-full text-[var(--ink)]'}
       fill="none"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -63,7 +63,7 @@ export function ProjectArt({ kind, className }: ProjectArtProps) {
           <path d="M40 58 H360" stroke={STROKE} opacity="0.35" />
           {[0, 1, 2, 3].map((row) => (
             <g key={row} stroke={STROKE} opacity={1 - row * 0.16}>
-              <rect x={52 + row * 16} y={80 + row * 40} width={150 - row * 20} height="22" rx="4" />
+              <rect x={52 + row * 16} y={80 + row * 40} width={150 - row * 20} height="22" rx="1" />
               <path d={`M${214 + row * 16} ${91 + row * 40} H${330 + row * 10}`} strokeDasharray="3 6" opacity="0.6" />
               <circle cx={344 + row * 8} cy={91 + row * 40} r="4" fill={row === 1 ? 'currentColor' : 'none'} />
             </g>

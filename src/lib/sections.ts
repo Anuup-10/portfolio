@@ -24,6 +24,7 @@ const SECTION_DEFS: SectionDef[] = [
   { id: 'identity', label: 'Identity', heading: 'Behind the signal', nodeLabel: 'Identity' },
   { id: 'intelligence', label: 'Intelligence', heading: 'My technical ecosystem', nodeLabel: 'Intelligence' },
   { id: 'investigations', label: 'Investigations', heading: 'Under the surface', nodeLabel: 'Investigations' },
+  { id: 'response', label: 'Incident Response', heading: 'From alert to lessons learned', nodeLabel: 'Response' },
   { id: 'projects', label: 'Projects', heading: 'Things I have built and explored', nodeLabel: 'Projects' },
   { id: 'journey', label: 'Journey', heading: 'The making of a security mindset', nodeLabel: 'Journey' },
   { id: 'education', label: 'Education', heading: 'Academic foundation', nodeLabel: null },

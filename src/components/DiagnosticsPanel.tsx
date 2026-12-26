@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useLockBodyScroll } from '../hooks/useLockBodyScroll';
 
 interface DiagnosticsPanelProps {
   open: boolean;
@@ -34,6 +35,7 @@ function readEnv() {
 
 export function DiagnosticsPanel({ open, onClose }: DiagnosticsPanelProps) {
   const reduced = useReducedMotion();
+  useLockBodyScroll(open);
   const [env, setEnv] = useState<ReturnType<typeof readEnv> | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -92,7 +94,7 @@ export function DiagnosticsPanel({ open, onClose }: DiagnosticsPanelProps) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[75] flex justify-end bg-obsidian/70 backdrop-blur-sm"
+          className="fixed inset-0 z-[75] flex justify-end bg-[rgba(20,17,14,0.78)]"
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduced ? undefined : { opacity: 0 }}
@@ -105,7 +107,7 @@ export function DiagnosticsPanel({ open, onClose }: DiagnosticsPanelProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="diagnostics-title"
-            className="thin-scrollbar h-full w-full max-w-md overflow-y-auto border-l border-[var(--hairline-strong)] bg-navy p-6 sm:p-8"
+            className="thin-scrollbar h-full w-full max-w-md overflow-y-auto border-l border-[var(--ink-line)] bg-[var(--ink)] p-6 text-[var(--text-invert)] sm:p-8"
             initial={reduced ? false : { x: 32, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={reduced ? undefined : { x: 24, opacity: 0 }}
@@ -113,8 +115,13 @@ export function DiagnosticsPanel({ open, onClose }: DiagnosticsPanelProps) {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="eyebrow text-mint">sys://diagnostics</p>
-                <h2 id="diagnostics-title" className="mt-2 font-display text-3xl text-chalk">
+                <p className="font-mono text-[var(--step--2,0.72rem)] uppercase tracking-[0.14em] text-[var(--vermilion-bright)]">
+                  sys://diagnostics
+                </p>
+                <h2
+                  id="diagnostics-title"
+                  className="mt-2 font-display text-3xl text-[var(--text-invert)]"
+                >
                   Technical readout
                 </h2>
               </div>
@@ -123,44 +130,60 @@ export function DiagnosticsPanel({ open, onClose }: DiagnosticsPanelProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close diagnostics panel"
-                className="rounded-lg border border-[var(--hairline-strong)] p-2 text-ash hover:border-mint hover:text-mint"
+                className="shrink-0 border border-[var(--ink-line)] p-2 text-[var(--text-invert-soft)] hover:border-[var(--vermilion-bright)] hover:text-[var(--vermilion-bright)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--vermilion-bright)]"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-ash">
+            <p className="mt-4 text-sm leading-relaxed text-[var(--text-invert-soft)]">
               A small hidden panel for the curious. Everything here is read locally in your browser — nothing is
               transmitted or stored.
             </p>
 
-            <h3 className="eyebrow mt-8 text-ash/70">Environment</h3>
-            <dl className="mt-3 font-mono text-[0.78rem]">
-              {rows.map(([key, value]) => (
-                <div key={key} className="flex justify-between gap-6 border-b border-[var(--hairline)] py-2">
-                  <dt className="shrink-0 text-ash">{key}</dt>
-                  <dd className="break-words text-right text-chalk/90">{value}</dd>
-                </div>
-              ))}
-              {env && (
-                <div className="border-b border-[var(--hairline)] py-2">
-                  <dt className="text-ash">user agent</dt>
-                  <dd className="mt-1 break-words text-chalk/80">{env.userAgent}</dd>
-                </div>
-              )}
-            </dl>
+            <h3 className="mt-8 font-mono text-[var(--step--2,0.72rem)] uppercase tracking-[0.14em] text-[var(--text-invert-soft)]">
+              Environment
+            </h3>
+            <div className="slip slip--raised mt-3 text-[var(--text-invert)]" style={{ overflowX: 'hidden' }}>
+              <div className="slip__label border-b border-[var(--ink-line)] pb-2">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2 w-2 shrink-0 bg-[var(--vermilion-bright)]"
+                />
+                READOUT — LOCAL ENVIRONMENT
+                <span className="ml-auto text-[var(--teal-bright)]">{env ? 'LIVE' : '…'}</span>
+              </div>
+              <dl className="mt-1 font-mono text-[0.78rem]">
+                {rows.map(([key, value]) => (
+                  <div key={key} className="flex justify-between gap-6 border-b border-[var(--ink-line)] py-2">
+                    <dt className="shrink-0 text-[var(--text-invert-soft)]">{key}</dt>
+                    <dd className="break-words text-right text-[var(--text-invert)]">{value}</dd>
+                  </div>
+                ))}
+                {env && (
+                  <div className="py-2">
+                    <dt className="text-[var(--text-invert-soft)]">user agent</dt>
+                    <dd className="mt-1 break-words text-[var(--text-invert-soft)]">{env.userAgent}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
 
-            <h3 className="eyebrow mt-8 text-ash/70">Keyboard</h3>
+            <h3 className="mt-8 font-mono text-[var(--step--2,0.72rem)] uppercase tracking-[0.14em] text-[var(--text-invert-soft)]">
+              Keyboard
+            </h3>
             <dl className="mt-3 text-sm">
               {SHORTCUTS.map(([keys, description]) => (
-                <div key={keys} className="flex gap-4 border-b border-[var(--hairline)] py-2.5">
-                  <dt className="w-28 shrink-0 font-mono text-[0.75rem] text-mint">{keys}</dt>
-                  <dd className="text-ash">{description}</dd>
+                <div key={keys} className="flex gap-4 border-b border-[var(--ink-line)] py-2.5">
+                  <dt className="w-28 shrink-0">
+                    <span className="chip inline-block text-[var(--teal-bright)]">{keys}</span>
+                  </dt>
+                  <dd className="text-[var(--text-invert-soft)]">{description}</dd>
                 </div>
               ))}
             </dl>
 
-            <p className="mt-8 font-mono text-[0.7rem] leading-relaxed text-ash/60">
+            <p className="mt-8 font-mono text-[0.7rem] leading-relaxed text-[var(--text-invert-soft)]">
               // no cookies · no analytics · no third-party requests
             </p>
           </motion.aside>

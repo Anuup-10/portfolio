@@ -5,6 +5,7 @@ import { Activity, CornerDownLeft, Search, Terminal } from 'lucide-react';
 import type { SectionId } from '../content/types';
 import type { SectionEntry } from '../lib/sections';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useLockBodyScroll } from '../hooks/useLockBodyScroll';
 
 interface PaletteCommand {
   id: string;
@@ -29,11 +30,17 @@ const SECTION_ALIASES: Record<SectionId, string> = {
   identity: '/about',
   intelligence: '/skills',
   investigations: '/investigations',
+  response: '/ir',
   projects: '/projects',
   journey: '/journey',
   education: '/education',
   certifications: '/certifications',
   contact: '/contact',
+};
+
+/** Extra aliases that should resolve to a section without changing its primary alias. */
+const SECTION_EXTRA_KEYWORDS: Partial<Record<SectionId, string>> = {
+  response: 'response incident-response incident response ir night shift',
 };
 
 export function CommandPalette({
@@ -45,6 +52,7 @@ export function CommandPalette({
   onNotify,
 }: CommandPaletteProps) {
   const reduced = useReducedMotion();
+  useLockBodyScroll(open);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -56,7 +64,7 @@ export function CommandPalette({
       id: `section-${s.id}`,
       label: s.heading,
       alias: SECTION_ALIASES[s.id],
-      keywords: `${s.number} ${s.label} ${s.id} ${s.heading}`,
+      keywords: `${s.number} ${s.label} ${s.id} ${s.heading} ${SECTION_EXTRA_KEYWORDS[s.id] ?? ''}`,
       hint: `Go to section ${s.number}`,
       group: 'Sections',
       run: () => onNavigate(s.id),
@@ -174,7 +182,7 @@ export function CommandPalette({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[80] flex items-start justify-center bg-obsidian/80 px-4 pt-[12vh] backdrop-blur-sm sm:pt-[16vh]"
+          className="fixed inset-0 z-[80] flex items-start justify-center bg-[rgba(20,17,14,0.82)] px-4 pt-[12vh] sm:pt-[16vh]"
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduced ? undefined : { opacity: 0 }}
@@ -187,14 +195,24 @@ export function CommandPalette({
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
-            className="surface w-full max-w-xl overflow-hidden shadow-2xl shadow-black/50"
-            initial={reduced ? false : { opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? undefined : { opacity: 0, y: -8, scale: 0.98 }}
+            className="slip slip--raised w-full max-w-xl text-[var(--text-invert)]"
+            style={{ padding: 0, overflow: 'hidden' }}
+            initial={reduced ? false : { opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="flex items-center gap-3 border-b border-[var(--hairline)] px-4 py-3">
-              <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-mint" />
+            <div className="slip__label border-b border-[var(--ink-line)] px-4 py-2.5">
+              <span
+                aria-hidden="true"
+                className="inline-block h-2 w-2 shrink-0 bg-[var(--vermilion-bright)]"
+              />
+              PALETTE — COMMAND INDEX
+              <span className="ml-auto text-[var(--text-invert-soft)]">ANUP.EXE</span>
+            </div>
+
+            <div className="flex items-center gap-3 border-b border-[var(--ink-line)] px-4 py-3">
+              <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--vermilion-bright)]" />
               <input
                 ref={inputRef}
                 type="text"
@@ -209,17 +227,22 @@ export function CommandPalette({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={onInputKeyDown}
-                placeholder="Jump to a section — try /skills"
-                className="w-full bg-transparent text-[0.95rem] text-chalk placeholder:text-ash/50 focus:outline-none"
+                placeholder="Jump to a section — try /skills or /ir"
+                className="w-full bg-transparent text-[0.95rem] text-[var(--text-invert)] placeholder:text-[var(--text-invert-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--vermilion-bright)]"
               />
-              <kbd className="hidden shrink-0 rounded border border-[var(--hairline-strong)] px-1.5 py-0.5 font-mono text-[0.65rem] text-ash sm:inline">
-                Esc
-              </kbd>
+              <kbd className="chip hidden shrink-0 sm:inline">Esc</kbd>
             </div>
 
-            <ul id={listId} role="listbox" aria-label="Commands" className="thin-scrollbar max-h-[52vh] overflow-y-auto p-2">
+            <ul
+              id={listId}
+              role="listbox"
+              aria-label="Commands"
+              className="thin-scrollbar max-h-[52vh] overflow-y-auto p-2"
+            >
               {filtered.length === 0 && (
-                <li className="px-3 py-8 text-center text-sm text-ash">No matches. Try a section name such as “projects”.</li>
+                <li className="px-3 py-8 text-center text-sm text-[var(--text-invert-soft)]">
+                  No matches. Try a section name such as “projects”.
+                </li>
               )}
               {filtered.map((command, index) => {
                 const isActive = index === activeIndex;
@@ -235,26 +258,38 @@ export function CommandPalette({
                       event.preventDefault();
                       runCommand(command);
                     }}
-                    className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 ${
-                      isActive ? 'bg-mint/12 text-chalk' : 'text-ash'
+                    className={`flex cursor-pointer items-center gap-3 border-l-2 px-3 py-2.5 ${
+                      isActive
+                        ? 'border-[var(--vermilion-bright)] bg-[var(--ink)] text-[var(--text-invert)]'
+                        : 'border-transparent text-[var(--text-invert-soft)]'
                     }`}
                   >
-                    <Icon aria-hidden="true" className={`h-4 w-4 shrink-0 ${isActive ? 'text-mint' : 'text-ash/60'}`} />
+                    <Icon
+                      aria-hidden="true"
+                      className={`h-4 w-4 shrink-0 ${
+                        isActive ? 'text-[var(--vermilion-bright)]' : 'text-[var(--text-invert-soft)]'
+                      }`}
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{command.label}</span>
-                      <span className="block truncate font-mono text-[0.7rem] text-ash/70">
+                      <span className="block truncate font-mono text-[0.7rem] text-[var(--text-invert-soft)]">
                         {command.alias} · {command.hint}
                       </span>
                     </span>
-                    {isActive && <CornerDownLeft aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-mint" />}
+                    {isActive && (
+                      <CornerDownLeft
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--teal-bright)]"
+                      />
+                    )}
                   </li>
                 );
               })}
             </ul>
 
-            <div className="flex items-center justify-between border-t border-[var(--hairline)] px-4 py-2.5 font-mono text-[0.68rem] text-ash/60">
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--ink-line)] px-4 py-2.5 font-mono text-[0.68rem] text-[var(--text-invert-soft)]">
               <span className="inline-flex items-center gap-1.5">
-                <Activity aria-hidden="true" className="h-3 w-3" />
+                <Activity aria-hidden="true" className="h-3 w-3 text-[var(--teal-bright)]" />
                 {filtered.length} command{filtered.length === 1 ? '' : 's'}
               </span>
               <span aria-hidden="true">↑↓ navigate · ↵ select</span>

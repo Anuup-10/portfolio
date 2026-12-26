@@ -8,6 +8,7 @@ export type SectionId =
   | 'identity'
   | 'intelligence'
   | 'investigations'
+  | 'response'
   | 'projects'
   | 'journey'
   | 'education'
@@ -127,11 +128,30 @@ export interface TimelineItem {
   tags: string[];
 }
 
+/** One phase of the incident-response lifecycle. */
+export interface ResponsePhase {
+  id: string;
+  name: string;
+  summary: string;
+  /** Concrete first-person actions taken during the phase. */
+  actions: string[];
+  /** The artefact the phase produces. */
+  output: string;
+}
+
+export interface ResponseContent {
+  label: string;
+  heading: string;
+  intro: string;
+  note: string;
+  phases: ResponsePhase[];
+  principles: string[];
+}
+
 export interface EducationContent {
   institution: string;
   degree: string;
   specialization: string;
-  standing: string;
   location: string;
   note: string;
   focusAreas: string[];
@@ -158,6 +178,7 @@ export interface PortfolioContent {
   identity: IdentityContent;
   capabilities: CapabilityCluster[];
   cases: CaseStudy[];
+  response: ResponseContent;
   projects: Project[];
   journey: TimelineItem[];
   education: EducationContent;

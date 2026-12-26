@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { CertificationsSection } from './CertificationsSection';
 import { ContactSection } from './ContactSection';
 import { InvestigationsSection } from './InvestigationsSection';
+import { ResponseSection } from './ResponseSection';
 import { portfolio } from '../../content/portfolio';
 import type { PortfolioContent } from '../../content/types';
 import { getSections } from '../../lib/sections';
@@ -113,10 +114,10 @@ describe('ContactSection', () => {
 describe('InvestigationsSection and DossierOverlay', () => {
   const section = getSections(portfolio).find((s) => s.id === 'investigations')!;
 
-  it('renders six cases, each with an accessible open-dossier control', () => {
+  it('renders seven cases, each with an accessible open-dossier control', () => {
     render(<InvestigationsSection section={section} content={portfolio} />);
     const buttons = screen.getAllByRole('button', { name: /^open dossier:/i });
-    expect(buttons).toHaveLength(6);
+    expect(buttons).toHaveLength(7);
     expect(buttons[0]).toHaveAccessibleName('Open dossier: CASE 001 SIEM Monitoring and Threat Detection');
   });
 
@@ -165,13 +166,13 @@ describe('InvestigationsSection and DossierOverlay', () => {
 
 describe('CertificationsSection', () => {
   it('renders nothing when no certifications are supplied', () => {
-    const section = { ...getSections(portfolio).find((s) => s.id === 'contact')!, id: 'certifications' as const, label: 'Certifications', heading: 'Verified knowledge', number: '07', nodeLabel: null };
+    const section = { ...getSections(portfolio).find((s) => s.id === 'contact')!, id: 'certifications' as const, label: 'Certifications', heading: 'Verified knowledge', number: '08', nodeLabel: null };
     const { container } = render(<CertificationsSection section={section} content={portfolio} />);
     expect(container.firstChild).toBeNull();
   });
 
   it('renders supplied certifications with a pending or real verification link', () => {
-    const section = { ...getSections(portfolio).find((s) => s.id === 'contact')!, id: 'certifications' as const, label: 'Certifications', heading: 'Verified knowledge', number: '07', nodeLabel: null };
+    const section = { ...getSections(portfolio).find((s) => s.id === 'contact')!, id: 'certifications' as const, label: 'Certifications', heading: 'Verified knowledge', number: '08', nodeLabel: null };
     const content: PortfolioContent = {
       ...portfolio,
       certifications: [
@@ -186,5 +187,51 @@ describe('CertificationsSection', () => {
     const link = screen.getByRole('link', { name: /verify credential/i });
     expect(link).toHaveAttribute('href', 'https://example.test/verify');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+});
+
+describe('ResponseSection', () => {
+  const section = getSections(portfolio).find((s) => s.id === 'response')!;
+
+  it('renders the incident response lifecycle on the ink band as section 04', () => {
+    const { container } = render(<ResponseSection section={section} content={portfolio} />);
+
+    const root = container.querySelector('#response');
+    expect(root).not.toBeNull();
+    expect(root).toHaveClass('sheet', 'sheet--ink');
+    expect(screen.getByRole('heading', { level: 2, name: section.heading })).toBeInTheDocument();
+    expect(root?.textContent).toContain('04');
+    expect(root?.querySelector('ol.response-rail')).not.toBeNull();
+  });
+
+  it('lists every phase in order with summary, actions and output', () => {
+    const { container } = render(<ResponseSection section={section} content={portfolio} />);
+
+    const phases = Array.from(container.querySelectorAll('ol.response-rail h3')).map((h) => h.textContent);
+    expect(phases).toEqual(portfolio.response.phases.map((phase) => phase.name));
+
+    const articles = container.querySelectorAll('ol.response-rail article');
+    expect(articles).toHaveLength(portfolio.response.phases.length);
+    portfolio.response.phases.forEach((phase, i) => {
+      const text = articles[i].textContent ?? '';
+      expect(text).toContain(phase.summary);
+      expect(text).toContain(phase.output);
+      phase.actions.forEach((action) => expect(text).toContain(action));
+    });
+  });
+
+  it('labels the lifecycle as lab practice and illustrative, and lists operating principles', () => {
+    const { container } = render(<ResponseSection section={section} content={portfolio} />);
+
+    expect(screen.getByText('Lab practice')).toBeInTheDocument();
+    expect(screen.getByText('Illustrative · lab practice')).toBeInTheDocument();
+    const note = screen.getByRole('note');
+    expect(note.textContent).toMatch(/illustrative/i);
+    expect(note.textContent).toContain(portfolio.response.note);
+
+    const principles = Array.from(container.querySelectorAll('ul.response-principles > li')).map(
+      (li) => li.textContent,
+    );
+    expect(principles).toHaveLength(portfolio.response.principles.length);
   });
 });
